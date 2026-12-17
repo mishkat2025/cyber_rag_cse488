@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { INDEX_NAMES, modelName } from '../format.js'
+import { INDEX_NAMES } from '../format.js'
+import { LeftPanel, Pencil } from './Icons.jsx'
 
 const INDEX_HELP = {
   flat: 'Compares the question with every passage. Always exact.',
@@ -8,7 +8,6 @@ const INDEX_HELP = {
   hnsw: 'Walks a network of similar passages.',
 }
 const PARAM_NAMES = { nprobe: 'Groups searched (nprobe)', efSearch: 'Search width (efSearch)' }
-const PROVIDERS = { gemini: 'Google', groq: 'Groq', openrouter: 'OpenRouter' }
 
 const docLabel = (d) => `${d.title} (${d.doc_id})`
 
@@ -92,11 +91,8 @@ function Switch({ label, help, checked, onChange }) {
   )
 }
 
-export default function Settings({ config, health, settings: s, onChange, problem }) {
-  const [open, setOpen] = useState(false)             // small screens only; always visible on wide ones
+export default function Settings({ config, settings: s, onChange, problem, hidden, onHide, onNewChat, canClear }) {
   const set = (change) => onChange({ ...s, ...change })
-  const model = config.llms.find((m) => m.id === s.llm)
-  const state = health?.llms.find((m) => m.id === s.llm)
   const index = config.indexes.find((i) => i.type === s.index_type)
   const values = index.param ? steps(index.max) : []
   const value = s.params[s.index_type]
@@ -106,34 +102,13 @@ export default function Settings({ config, health, settings: s, onChange, proble
   }
 
   return (
-    <aside className={`settings ${open ? 'open' : ''}`} aria-label="Settings">
+    <aside className="settings" aria-label="Settings" hidden={hidden}>
       <header>
         <h1 className="wordmark">CyberRAG</h1>
-        <button className="plain menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? 'Hide settings' : 'Show settings'}
-        </button>
+        <button className="icon" aria-label="Hide settings" title="Hide settings" onClick={onHide}><LeftPanel /></button>
       </header>
+      <button className="new-chat" onClick={onNewChat} disabled={!canClear}><Pencil /> New chat</button>
       <div className="settings-body">
-        <div className="field">
-          <label htmlFor="llm">Model</label>
-          <select id="llm" value={s.llm} onChange={(e) => set({ llm: e.target.value })}>
-            {[true, false].map((local) => (
-              <optgroup key={String(local)} label={local ? 'On this computer' : 'Online'}>
-                {config.llms.filter((m) => m.local === local).map((m) => (
-                  <option key={m.id} value={m.id}>{modelName(m.id)}</option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          {state?.problem && <p className="note warn">{state.problem}</p>}
-          {!state?.problem && !model.local && (
-            <p className="note">Your question and the passages are sent to {PROVIDERS[model.provider] ?? model.provider}.</p>
-          )}
-          {!state?.problem && model.local && state && !state.loaded && (
-            <p className="note">Not in memory yet. The first answer takes a little longer.</p>
-          )}
-        </div>
-
         <div className="field">
           <label htmlFor="k">Sources given to the model <output>{s.k}</output></label>
           <input id="k" type="range" min="1" max={config.limits.k_max} value={s.k}
@@ -192,7 +167,7 @@ export default function Settings({ config, health, settings: s, onChange, proble
         )}
 
         {problem && <p className="note warn" role="alert">{problem}</p>}
-        <button className="plain" onClick={() => onChange(defaultSettings(config))}>Reset settings</button>
+        <button className="plain" onClick={() => onChange({ ...defaultSettings(config), llm: s.llm })}>Reset settings</button>
       </div>
     </aside>
   )

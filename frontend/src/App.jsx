@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ask, getConfig, getHealth } from './api.js'
-import { modelName } from './format.js'
 import Chat from './components/Chat.jsx'
+import { Close, LeftPanel, RightPanel } from './components/Icons.jsx'
+import ModelPicker from './components/ModelPicker.jsx'
 import Settings, { defaultSettings, settingsProblem, toRequest } from './components/Settings.jsx'
 import Sources from './components/Sources.jsx'
 import Diagnostics from './components/Diagnostics.jsx'
+
+// On narrow screens the side panels lie over the chat, so they start closed (same width as in styles.css)
+const NARROW = window.matchMedia('(max-width: 1060px)')
+const narrow = () => NARROW.matches
 
 export default function App() {
   const [config, setConfig] = useState(null)
@@ -15,6 +20,8 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(null)  // the question whose evidence is shown
   const [marked, setMarked] = useState(null)          // the source highlighted by a click on a citation
   const [tab, setTab] = useState('sources')
+  const [left, setLeft] = useState(() => !narrow())
+  const [right, setRight] = useState(() => !narrow())
   const nextId = useRef(1)
   const evidence = useRef(null)
 
@@ -33,6 +40,12 @@ export default function App() {
   }, [checkHealth])
 
   useEffect(() => { connect() }, [connect])
+
+  useEffect(() => {                                   // the window was made narrower or wider
+    const adapt = () => { setLeft(!narrow()); setRight(!narrow()) }
+    NARROW.addEventListener('change', adapt)
+    return () => NARROW.removeEventListener('change', adapt)
+  }, [])
 
   useEffect(() => {                                   // LM Studio may be started or stopped while the page is open
     if (!config) return
@@ -63,13 +76,22 @@ export default function App() {
   const showSource = (entryId, n) => {
     setSelectedId(entryId)
     setTab('sources')
+    setRight(true)
     setMarked({ entryId, n, at: Date.now() })         // a new object, so a second click scrolls again
   }
 
   const showEvidence = (entryId) => {
     setSelectedId(entryId)
     setMarked(null)
-    if (window.matchMedia('(max-width: 900px)').matches) evidence.current.scrollIntoView()     // it is below the chat there
+    setRight(true)
+  }
+
+  const newChat = () => {
+    setEntries([])
+    setSelectedId(null)
+    setMarked(null)
+    setTab('sources')
+    if (narrow()) setLeft(false)
   }
 
   if (!config) {
@@ -90,18 +112,35 @@ export default function App() {
 
   return (
     <div className="app">
-      <Settings config={config} health={health} settings={settings} onChange={setSettings} problem={problem} />
-      <Chat entries={entries} selectedId={selectedId} marked={marked} pending={pending} problem={problem}
-            maxChars={config.limits.question_max_chars} model={modelName(settings.llm)}
+      <Settings config={config} settings={settings} onChange={setSettings} problem={problem} hidden={!left}
+                onHide={() => setLeft(false)} onNewChat={newChat} canClear={entries.length > 0 && !pending} />
+      <Chat topbar={(
+              <div className="topbar">
+                {!left && (
+                  <button className="icon" aria-label="Show settings" title="Show settings" onClick={() => setLeft(true)}><LeftPanel /></button>
+                )}
+                <ModelPicker llms={config.llms} health={health} value={settings.llm}
+                             onChange={(llm) => setSettings({ ...settings, llm })} />
+                <span>
+                  {!right && (
+                    <button className="icon" aria-label="Show sources" title="Show sources" onClick={() => setRight(true)}><RightPanel /></button>
+                  )}
+                </span>
+              </div>
+            )}
+            entries={entries} selectedId={selectedId} marked={marked} pending={pending} problem={problem}
+            maxChars={config.limits.question_max_chars}
             onAsk={(q) => send(q, toRequest(q, settings, config))}
             onRetry={(e) => send(e.question, toRequest(e.question, settings, config))}
             onSelect={showEvidence} onCite={showSource} />
-      <section className="evidence" ref={evidence} aria-label="Evidence">
+      {(left || right) && <button className="backdrop" aria-label="Close the panel" onClick={() => { setLeft(false); setRight(false) }} />}
+      <section className="evidence" ref={evidence} aria-label="Evidence" hidden={!right}>
         <div className="tabs">
           <button aria-pressed={tab === 'sources'} onClick={() => { setTab('sources'); setMarked(null) }}>
             Sources{response ? ` (${response.passages.length})` : ''}
           </button>
           <button aria-pressed={tab === 'diagnostics'} onClick={() => { setTab('diagnostics'); setMarked(null) }}>Diagnostics</button>
+          <button className="icon" aria-label="Hide sources" title="Hide sources" onClick={() => setRight(false)}><Close /></button>
         </div>
         {response && entries.length > 1 && <p className="evidence-for">For: {selected.question}</p>}
         {!response && (
@@ -117,11 +156,6 @@ export default function App() {
         )}
         {response && tab === 'diagnostics' && <Diagnostics response={response} cacheAvailable={config.cache_available} />}
       </section>
-      <footer>
-        <p>© 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE
-          Corporation.</p>
-        <p>OWASP Cheat Sheet Series: CC BY-SA 4.0. NIST publications: public domain in the US.</p>
-      </footer>
     </div>
   )
 }
