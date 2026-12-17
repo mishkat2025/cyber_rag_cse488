@@ -1,0 +1,129 @@
+# CyberRAG
+
+A cybersecurity assistant that answers from 25,620 passages of NIST publications, OWASP cheat sheets and
+MITRE ATT&CK. Every answer cites its passages, and the app says so when they do not hold the answer.
+
+CSE488 Big Data Analytics, East West University, Fall 2026.
+
+| Folder | What it holds |
+|---|---|
+| `notebooks/` | 01 builds the data and indexes, 02 evaluates them |
+| `backend/` | The FastAPI service: search, re-ranking, prompt, LLM, citation check |
+| `frontend/` | The React app. `frontend/dist/` is the finished build that the backend serves |
+| `data/`, `index/`, `models/` | Passages, search indexes and the two small models. Made by the notebooks; the app only reads them |
+
+## Windows
+
+You need Python 3.11, [LM Studio](https://lmstudio.ai), and [Node.js](https://nodejs.org) 22.12 or newer only if you want
+to change the web page.
+
+**First time**
+
+1. In the project folder, create the Python environment. Skip this if `.venv` already exists.
+
+   ```powershell
+   py -3.11 -m venv .venv
+   .venv\Scripts\python.exe -m pip install -r requirements-cuda.txt
+   .venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+   ```
+
+   Without an NVIDIA card, use `pip install torch==2.14.1` in place of the second line.
+2. In LM Studio, download `google/gemma-4-e4b` and `qwen3.5-4b`.
+
+**Every time**
+
+1. In LM Studio, open the Developer tab and start the server.
+2. Start the app:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File run.ps1
+   ```
+
+The page opens at http://127.0.0.1:8000. Press Ctrl+C in the window to stop.
+
+## Mac (Apple Silicon)
+
+You need macOS 15 or newer (for `faiss-cpu` 1.16.1), Python 3.11 and LM Studio.
+
+**First time**
+
+1. Copy the project folder from the PC, but **not** `.venv` or `frontend/node_modules`: those two only work on the computer
+   that made them. The app needs `backend`, `frontend`, `data/processed`, `index`, `models`, `requirements.txt` and `run.sh`.
+   The tests also need `eval` and `notebooks`.
+2. In the project folder, create the Python environment:
+
+   ```bash
+   python3.11 -m venv .venv
+   .venv/bin/python -m pip install torch==2.14.1
+   .venv/bin/python -m pip install -r backend/requirements.txt
+   ```
+3. In LM Studio, download `google/gemma-4-e4b` and `qwen3.5-4b`.
+
+**Every time**
+
+1. In LM Studio, open the Developer tab and start the server.
+2. Start the app:
+
+   ```bash
+   bash run.sh
+   ```
+
+The app uses the Apple GPU by itself. If it stops with "OMP: Error #15", start it with
+`KMP_DUPLICATE_LIB_OK=TRUE bash run.sh`.
+
+## Models and settings
+
+Choose the model in the app. Local models need nothing else. Online ones need a key in a file named `.env` in the
+project folder (never share this file):
+
+```
+GOOGLE_API_KEY=your-key
+GROQ_API_KEY=your-key
+```
+
+These lines are optional, in the same file:
+
+| Line | Meaning |
+|---|---|
+| `LLM_PROVIDER=lmstudio` | Default provider: `lmstudio`, `gemini`, `groq` or `openrouter` |
+| `LLM_MODEL=qwen3.5-4b` | Default model of that provider |
+| `LMSTUDIO_BASE_URL=http://127.0.0.1:1234/v1` | Address of LM Studio |
+| `CYBER_RAG_SET=bge_B` | Passage set: `bge_B` (400-token pieces) or `bge_A` (200) |
+| `CYBER_RAG_DEVICE=cpu` | Force a device. Left out: CUDA, then Apple MPS, then CPU |
+
+All other settings are in `backend/config.py`. The prompts are in `backend/prompts.py`.
+
+## When something goes wrong
+
+| Message | What to do |
+|---|---|
+| "LM Studio's server does not answer" | Start the server in LM Studio's Developer tab |
+| "The model … is not downloaded" | Download it in LM Studio |
+| "The backend does not answer" | Start the app again and wait for "Ready" |
+| "Port 8000 is already in use" | The app is already running, or use another port: `run.ps1 -Port 8001`, `bash run.sh --port 8001` |
+| "Missing for set bge_B: …" | That file was not copied. Copy it from the PC |
+
+## For development
+
+Run the tests (about one minute; they do not use the LLM):
+
+```powershell
+.venv\Scripts\python.exe -m unittest discover -s backend/tests -t .
+```
+
+Change the web page with live reload: start the app, then run this and open http://localhost:5173.
+
+```powershell
+npm --prefix frontend install
+npm --prefix frontend run dev
+```
+
+Build the page again after a change: `run.ps1 -Build` or `bash run.sh --build`.
+
+API documentation: http://127.0.0.1:8000/docs
+
+## Sources and licences
+
+- **MITRE ATT&CK:** © 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.
+- **OWASP Cheat Sheet Series:** CC BY-SA 4.0.
+- **NIST publications:** works of the US government, public domain in the US.

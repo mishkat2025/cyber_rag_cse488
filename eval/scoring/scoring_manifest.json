@@ -1,0 +1,36 @@
+{
+ "scored_sha256": "e240db5fbfff81cef75f4bcbbaeab4e0e42ce193dce165e31706ceff62083345",
+ "systems": [
+  "rag:lmstudio:google/gemma-4-e4b",
+  "llm_only:lmstudio:google/gemma-4-e4b",
+  "rag:lmstudio:qwen3.5-4b",
+  "llm_only:lmstudio:qwen3.5-4b",
+  "rag:gemini:gemini-3.5-flash-lite",
+  "llm_only:gemini:gemini-3.5-flash-lite",
+  "rag:groq:openai/gpt-oss-20b",
+  "llm_only:groq:openai/gpt-oss-20b"
+ ],
+ "questions": [
+  "nist-05",
+  "nist-06",
+  "nist-08",
+  "nist-11",
+  "nist-14",
+  "nist-16",
+  "nist-20",
+  "mitre-02",
+  "mitre-03",
+  "mitre-06",
+  "mitre-12",
+  "mitre-16",
+  "mitre-18",
+  "mitre-20",
+  "owasp-02",
+  "owasp-06",
+  "owasp-07",
+  "owasp-13",
+  "owasp-14",
+  "owasp-16"
+ ],
+ "made_on": "2026-12-17"
+}

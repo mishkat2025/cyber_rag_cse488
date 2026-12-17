@@ -1,0 +1,52 @@
+# ---- Secrets: never upload ----
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# ---- Paper draft: kept out of GitHub ----
+paper/
+
+# ---- Large data, models and indexes ----
+# Downloaded (dataset, models) or rebuilt by notebook 01 (data, index)
+/dataset/
+/data/
+/models/
+/index/
+
+# ---- Evaluation: caches and large intermediate tables ----
+# The question sets, answers, scores and run results stay in Git
+/eval/llm_cache/
+/eval/*.parquet
+/eval/*.npz
+/eval/*backup*
+
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# ---- Frontend (React) ----
+node_modules/
+dist/
+build/
+.vite/
+
+# ---- Editors, tools and operating system ----
+.vscode/
+.idea/
+.claude/
+.github/modernize/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+
+# ---- Local leftovers ----
+/CProgram*
+/docs/PROJECT_PLAN_before_*

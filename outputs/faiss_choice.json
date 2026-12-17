@@ -1,0 +1,42 @@
+{
+  "choice_per_family": {
+    "IVF-Flat": {
+      "index": "ivf1024_flat",
+      "param": "nprobe",
+      "value": 128,
+      "k_factor": null,
+      "recall@40": 0.9629,
+      "p95 ms": 0.6658
+    },
+    "IVF+PQ": {
+      "index": null,
+      "best recall@40": 0.8
+    },
+    "IVF+PQ+refine": {
+      "index": null,
+      "best recall@40": 0.9
+    },
+    "HNSW": {
+      "index": "hnsw16",
+      "param": "efSearch",
+      "value": 128,
+      "k_factor": null,
+      "recall@40": 0.9704,
+      "p95 ms": 0.4374
+    }
+  },
+  "app_default": {
+    "family": "HNSW",
+    "index": "hnsw16",
+    "param": "efSearch",
+    "value": 128,
+    "k_factor": null,
+    "recall@40": 0.9704,
+    "p95 ms": 0.4374
+  },
+  "latency_machine": "Windows-AMD64",
+  "recall_target": 0.95,
+  "latency_p95_ms": 50,
+  "n_questions": 60,
+  "queries_sig": "f7751d8f449c0507"
+}

@@ -1,0 +1,103 @@
+{
+  "runtime": "Windows",
+  "device": "cuda",
+  "python": "3.11.9",
+  "torch": "2.14.1+cu130",
+  "faiss": "1.16.1",
+  "seed": 42,
+  "sources": [
+    "NIST",
+    "OWASP",
+    "MITRE"
+  ],
+  "chunk_settings": {
+    "A": {
+      "size": 200,
+      "overlap": 30
+    },
+    "B": {
+      "size": 400,
+      "overlap": 60
+    }
+  },
+  "parent_max_tokens": 600,
+  "parent_min_tokens": 100,
+  "header_max_tokens": 20,
+  "embed_models": {
+    "bge": {
+      "name": "BAAI/bge-small-en-v1.5",
+      "max_seq_length": 512,
+      "card_limit": 510,
+      "query_prefix": "Represent this sentence for searching relevant passages: ",
+      "settings": [
+        "A",
+        "B"
+      ]
+    },
+    "minilm": {
+      "name": "sentence-transformers/all-MiniLM-L12-v2",
+      "max_seq_length": 256,
+      "card_limit": 254,
+      "query_prefix": "",
+      "settings": [
+        "A"
+      ]
+    }
+  },
+  "embed_sets": [
+    "bge_A",
+    "bge_B",
+    "minilm_A"
+  ],
+  "default_set": "bge_A",
+  "dedup": {
+    "engine": "datasketch",
+    "minhash_perm": 128,
+    "shingle_words": 5,
+    "jaccard": 0.9
+  },
+  "faiss_study": {
+    "nlist": [
+      64,
+      256,
+      1024
+    ],
+    "nprobe": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128
+    ],
+    "pq_m": [
+      48,
+      96
+    ],
+    "pq_nbits": 8,
+    "pq_refine_k": [
+      4,
+      10
+    ],
+    "hnsw_m": [
+      8,
+      16,
+      32,
+      48
+    ],
+    "hnsw_ef_construction": 200,
+    "hnsw_ef_search": [
+      10,
+      16,
+      24,
+      40,
+      64,
+      128,
+      256
+    ],
+    "recall_target": 0.95,
+    "latency_p95_ms": 50
+  }
+}

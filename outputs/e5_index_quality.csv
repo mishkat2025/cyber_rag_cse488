@@ -1,0 +1,9 @@
+mode,index,MRR@10,P@1,P@5,R@10,Δ MRR vs Flat,95% CI,verdict,top-10 units shared with Flat
+dense only,Flat (exact),0.753,0.65,0.197,0.756,—,—,baseline,1.0
+dense only,"IVF-Flat (ivf256_flat, nprobe 32)",0.753,0.65,0.197,0.756,+0.000,"[+0.000, +0.000]",same as Flat (tied),0.964
+dense only,"HNSW (hnsw16, efSearch 128)",0.753,0.65,0.197,0.756,+0.000,"[+0.000, +0.000]",same as Flat (tied),0.992
+dense only,"IVF+PQ + re-scoring (ivf256_pq48, nprobe 64, ×4)",0.751,0.65,0.197,0.747,-0.002,"[-0.006, +0.000]",same as Flat (tied),0.966
+full (hybrid + re-rank),Flat (exact),0.734,0.633,0.207,0.832,—,—,baseline,1.0
+full (hybrid + re-rank),"IVF-Flat (ivf256_flat, nprobe 32)",0.734,0.633,0.207,0.84,+0.000,"[+0.000, +0.000]",same as Flat (tied),0.98
+full (hybrid + re-rank),"HNSW (hnsw16, efSearch 128)",0.734,0.633,0.207,0.832,+0.000,"[+0.000, +0.000]",same as Flat (tied),0.995
+full (hybrid + re-rank),"IVF+PQ + re-scoring (ivf256_pq48, nprobe 64, ×4)",0.718,0.617,0.203,0.824,-0.017,"[-0.050, +0.000]",same as Flat (tied),0.98

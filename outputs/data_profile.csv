@@ -1,0 +1,5 @@
+source,documents,sections,sections_with_text,words,pages,share_of_words
+NIST,253,14793,13602,5872923,19931,0.829
+OWASP,144,3439,3090,353287,0,0.05
+MITRE,2436,8205,8205,854328,0,0.121
+Total,2833,26437,24897,7080538,19931,1.0

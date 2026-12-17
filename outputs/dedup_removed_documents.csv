@@ -1,0 +1,7 @@
+doc_id,source,file,stage,kept_instead,words
+nist:ir7085,NIST,2nd Annual PKI Research Workshop Proceedings.pdf,empty or stub,,0
+owasp:access-control,OWASP,Access_Control_Cheat_Sheet.md,empty or stub,,13
+owasp:injection-prevention-in-java,OWASP,Injection_Prevention_in_Java_Cheat_Sheet.md,empty or stub,,11
+owasp:tls-cipher-string,OWASP,TLS_Cipher_String_Cheat_Sheet.md,empty or stub,,18
+owasp:transport-layer-protection,OWASP,Transport_Layer_Protection_Cheat_Sheet.md,empty or stub,,18
+nist:sp800-53r5~2,NIST,Security and Privacy Controls for Information Systems and Organizations.pdf,same file,nist:sp800-53r5,186606

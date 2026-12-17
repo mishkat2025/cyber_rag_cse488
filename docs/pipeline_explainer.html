@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How CyberRAG works</title>
+<meta name="claude:search" content="A step-by-step explainer of the CyberRAG course project pipeline in plain language. Click through the build steps and the answer steps, see a diagram of parent and child chunking, and read a short list of what changed between plan v1.2 and v1.3. Pipeline walkthrough, RAG diagram, chunking explainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow column; two click-through pipelines, one chunking figure, one change list. */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --ink:#16212b; --muted:#566573; --line:#d3dae1;
+  --accent:#0b6e75; --accent-soft:#dcefef; --changed:#a45a00; --changed-soft:#fbead1;
+  --display:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10171d; --surface:#18222b; --ink:#e6edf2; --muted:#9fb0bd; --line:#2c3a46;
+    --accent:#58c4c9; --accent-soft:#143a3d; --changed:#f0b25a; --changed-soft:#3d2c10; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10171d; --surface:#18222b; --ink:#e6edf2; --muted:#9fb0bd; --line:#2c3a46;
+  --accent:#58c4c9; --accent-soft:#143a3d; --changed:#f0b25a; --changed-soft:#3d2c10; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:16px;line-height:1.55}
+main{max-width:860px;margin:0 auto;padding:32px 20px 56px;display:flex;flex-direction:column;gap:36px}
+h1{font-size:1.9rem;font-weight:600;margin:0 0 6px;text-wrap:balance}
+h2{font-size:1.25rem;font-weight:600;margin:0 0 4px;text-wrap:balance}
+p{margin:0;max-width:68ch}
+.lede{color:var(--muted)}
+.sub{color:var(--muted);font-size:.95rem;margin-bottom:14px}
+section{display:flex;flex-direction:column}
+.chip{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
+  background:var(--changed-soft);color:var(--changed);border-radius:4px;padding:1px 7px;margin-left:8px;vertical-align:middle}
+.strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.step{font:inherit;font-size:.9rem;font-weight:500;color:var(--ink);background:var(--surface);border:1px solid var(--line);
+  border-radius:6px;padding:7px 11px;cursor:pointer;display:flex;gap:7px;align-items:center}
+.step .n{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.step:hover{border-color:var(--accent)}
+.step:focus-visible,.ctl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.step[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.step[aria-selected="true"] .n{color:var(--bg)}
+.step.changed::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--changed)}
+.arrow{color:var(--muted);font-size:.9rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:16px 18px;min-height:150px}
+.panel h3{margin:0 0 6px;font-size:1.05rem;font-weight:600}
+.panel p+p{margin-top:8px}
+.panel .eg{font-family:var(--mono);font-size:.84rem;color:var(--muted);background:var(--bg);border-radius:4px;padding:8px 10px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.panel .why{color:var(--changed);font-size:.92rem}
+.ctls{display:flex;gap:8px;margin-top:10px;align-items:center}
+.ctl{font:inherit;font-size:.88rem;background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
+.ctl:hover{border-color:var(--accent)}
+.count{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin-left:auto}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;overflow-x:auto}
+figure svg{display:block;min-width:640px;max-width:100%;height:auto;color:var(--ink);font-family:var(--display)}
+figcaption{color:var(--muted);font-size:.9rem;margin-top:10px;max-width:70ch}
+.f-parent{fill:var(--accent-soft);stroke:var(--accent)} .f-child{fill:var(--surface);stroke:currentColor}
+.f-over{fill:var(--changed-soft);stroke:var(--changed)} .t-muted{fill:var(--muted)} .t-accent{fill:var(--accent)}
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:.93rem;min-width:620px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--changed);display:inline-block}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>How CyberRAG works</h1>
+  <p class="lede">A plain-language walk through the project plan (version 1.3). There are two pipelines: one builds the knowledge base once, the other answers each question. Click a step to read what happens there.</p>
+</header>
+
+<section aria-labelledby="h-build">
+  <h2 id="h-build">1. Building the knowledge base</h2>
+  <p class="sub">Runs once on the Windows PC. The result is a set of files the app loads.</p>
+  <div class="legend"><span class="dot"></span> marks a step that changed in version 1.3</div>
+  <div class="strip" id="build-strip" role="tablist" aria-label="Build steps"></div>
+  <div class="panel" id="build-panel" role="tabpanel"></div>
+  <div class="ctls"><button class="ctl" id="build-prev" type="button">Back</button><button class="ctl" id="build-next" type="button">Next step</button><span class="count" id="build-count"></span></div>
+</section>
+
+<section aria-labelledby="h-chunk">
+  <h2 id="h-chunk">2. How chunking works</h2>
+  <p class="sub">Search small, answer big. Small pieces are easy to match to a question; bigger pieces give the LLM enough to answer.</p>
+  <figure>
+    <svg viewBox="0 0 780 330" role="img" aria-label="A document section is the parent, up to 600 tokens. It is cut into overlapping children of about 200 tokens. A CVE record is one parent card with one short child text.">
+      <text x="0" y="16" font-size="13" font-weight="600">A document (NIST or OWASP)</text>
+      <rect class="f-parent" x="0" y="28" width="440" height="64" rx="5" stroke-width="1.5"/>
+      <text x="14" y="54" font-size="13" font-weight="600" class="t-accent">Parent = one section, up to 600 tokens</text>
+      <text x="14" y="76" font-size="12" class="t-muted">Every heading starts a new section. The LLM reads this.</text>
+      <line x1="220" y1="92" x2="220" y2="118" stroke="currentColor" stroke-width="1.2"/>
+      <polygon points="215,116 225,116 220,126" fill="currentColor"/>
+      <text x="232" y="112" font-size="12" class="t-muted">cut into</text>
+      <rect class="f-child" x="0" y="132" width="150" height="50" rx="5"/>
+      <rect class="f-child" x="128" y="132" width="150" height="50" rx="5"/>
+      <rect class="f-child" x="256" y="132" width="150" height="50" rx="5"/>
+      <rect class="f-over" x="128" y="132" width="22" height="50"/>
+      <rect class="f-over" x="256" y="132" width="22" height="50"/>
+      <text x="52" y="162" font-size="12">Child 1</text>
+      <text x="180" y="162" font-size="12">Child 2</text>
+      <text x="308" y="162" font-size="12">Child 3</text>
+      <text x="0" y="204" font-size="12" class="t-muted">Child = about 200 tokens. The search looks at these.</text>
+      <rect class="f-over" x="0" y="216" width="14" height="14"/>
+      <text x="22" y="228" font-size="12" class="t-muted">30 tokens shared with the next child, so no sentence is cut in half</text>
+      <text x="0" y="262" font-size="12" class="t-muted">A second run uses 400-token children with 60 shared,</text>
+      <text x="0" y="280" font-size="12" class="t-muted">to test which size finds answers better.</text>
+
+      <line x1="480" y1="0" x2="480" y2="320" stroke="currentColor" stroke-width="0.6" stroke-dasharray="3 4"/>
+
+      <text x="510" y="16" font-size="13" font-weight="600">A record (CVE or ATT&amp;CK object)</text>
+      <rect class="f-parent" x="510" y="28" width="260" height="96" rx="5" stroke-width="1.5"/>
+      <text x="522" y="50" font-size="13" font-weight="600" class="t-accent">Parent = the full card</text>
+      <text x="522" y="70" font-size="11.5" class="t-muted">ID, severity, score, dates,</text>
+      <text x="522" y="86" font-size="11.5" class="t-muted">affected products, description.</text>
+      <text x="522" y="108" font-size="11.5" class="t-muted">The LLM reads this.</text>
+      <line x1="640" y1="124" x2="640" y2="150" stroke="currentColor" stroke-width="1.2"/>
+      <polygon points="635,148 645,148 640,158" fill="currentColor"/>
+      <rect class="f-child" x="510" y="164" width="260" height="62" rx="5"/>
+      <text x="522" y="186" font-size="12">Child = a short search text</text>
+      <text x="522" y="206" font-size="11.5" class="t-muted">ID + product + weakness + description</text>
+      <text x="510" y="250" font-size="12" class="t-muted">One card stays one piece. It is only</text>
+      <text x="510" y="268" font-size="12" class="t-muted">split if it is too long for the model</text>
+      <text x="510" y="286" font-size="12" class="t-muted">(about 3 in 100 CVEs).</text>
+    </svg>
+    <figcaption>Documents are cut by their own headings, then into small overlapping pieces. Records are kept whole. In both cases the search matches a child and the LLM is given its parent.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="h-answer">
+  <h2 id="h-answer">3. Answering a question</h2>
+  <p class="sub">Runs every time someone asks something, on the PC or the demo Mac. Example question: "What is CSRF and how do I prevent it?"</p>
+  <div class="strip" id="ans-strip" role="tablist" aria-label="Answer steps"></div>
+  <div class="panel" id="ans-panel" role="tabpanel"></div>
+  <div class="ctls"><button class="ctl" id="ans-prev" type="button">Back</button><button class="ctl" id="ans-next" type="button">Next step</button><span class="count" id="ans-count"></span></div>
+</section>
+
+<section aria-labelledby="h-changes">
+  <h2 id="h-changes">4. What changed from version 1.2</h2>
+  <p class="sub">These are the changes made after checking the plan against the course guide and the real data.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>What</th><th>Before</th><th>Now</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Index types compared</td><td>Flat, IVF, HNSW</td><td>IVF-Flat, IVF+PQ, HNSW, with Flat as the exact baseline</td><td>The guide names PQ. It is the only one that saves memory.</td></tr>
+      <tr><td>Parent size</td><td class="num">1,500 tokens</td><td class="num">600 tokens</td><td>Five parents now fit in what the LLM is given, so nothing is cut.</td></tr>
+      <tr><td>Where sections start</td><td>Only the deepest heading</td><td>Every heading</td><td>The old rule skipped a lot of text in the real files.</td></tr>
+      <tr><td>CVE pieces</td><td>Full card is searched</td><td>A short text is searched, the full card is read</td><td>All cards share the same header, which made different CVEs look alike.</td></tr>
+      <tr><td>Searching with a filter</td><td>Any index</td><td>Always the exact index</td><td>Fast indexes miss most results when a filter is on.</td></tr>
+      <tr><td>CVEs crowding results</td><td>Hoped keyword search would fix it</td><td>NIST, OWASP and MITRE each get reserved places</td><td>About 3 in 4 pieces are CVEs, so they filled the top results.</td></tr>
+      <tr><td>Look-alike CVEs</td><td>Only labelled</td><td>Shown once, with "N similar CVEs"</td><td>About 12,000 CVEs repeat another one's text.</td></tr>
+      <tr><td>CVE not in the data</td><td>Not handled</td><td>App says it only covers 2023 to 2026</td><td>Otherwise it would answer with a different CVE.</td></tr>
+      <tr><td>Groundedness score</td><td>Checked against a gold passage</td><td>Checked against what was retrieved</td><td>That is how the guide defines it.</td></tr>
+      <tr><td>Extra work</td><td>7 experiments, 3 ChromaDB copies, an LLM judge</td><td>5 experiments, 1 ChromaDB copy, no judge</td><td>The removed parts earn no marks.</td></tr>
+      <tr><td>Total pieces</td><td class="num">~265,000</td><td class="num">~300,000</td><td>Security text uses more tokens per word than assumed.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</main>
+
+<script>
+const BUILD = [
+  {t:"Collect", b:"Four public sources are already downloaded.", eg:"NIST: 254 PDF standards\nOWASP: 144 cheat sheets\nMITRE ATT&CK: 2,436 attack objects\nNVD: 221,070 CVE records (2023 to 2026)"},
+  {t:"Parse", b:"Each source has a different format, so each gets its own reader. All of them end up as plain text plus labels such as title, source and date.", eg:"PDF: follow the bookmarks\nMarkdown: follow the # headings\nMITRE and NVD: read the JSON fields"},
+  {t:"Clean", b:"Remove what is not real content: page headers and footers, page numbers, link code, citation markers. E-mail addresses are hidden.", eg:"[text](https://...)  becomes  text"},
+  {t:"Remove duplicates", c:1, b:"A file saved twice is dropped. Paragraphs that repeat word for word, or nearly, are dropped too (for example the same legal notice in many NIST PDFs).", why:"Changed: CVE records are never deleted, because two CVEs with the same text are still two different bugs. Look-alikes get a group label instead, and the app shows only one of them at a time.", eg:"Exact copies: hash check\nNear copies: MinHash + LSH (from the course)"},
+  {t:"Chunk", c:1, b:"Cut the text into pieces. A parent is a whole section or a whole record. A child is a small piece inside one parent. See the chunking picture below.", why:"Changed: parents are 600 tokens (were 1,500), every heading starts a section, and CVE cards have their own size rule."},
+  {t:"Embed", b:"A model turns each child into a list of 384 numbers that captures its meaning. Similar meaning gives similar numbers. This runs once on the graphics card.", eg:"Two models are tried and compared:\nbge-small-en-v1.5 and all-MiniLM-L12-v2"},
+  {t:"Index", c:1, b:"FAISS stores the number lists so the closest ones can be found fast. Four ways are built and compared on speed, accuracy and size.", why:"Changed: IVF+PQ is now required, and Flat is the exact baseline the others are measured against.", eg:"Flat: checks everything, always exact\nIVF-Flat: checks only nearby groups\nIVF+PQ: same, with squeezed vectors (small)\nHNSW: follows a graph of neighbours\n\nAlso built: a keyword index (BM25) and one ChromaDB copy."}
+];
+const ANS = [
+  {t:"Embed the question", b:"The question is turned into 384 numbers with the same model used for the pieces, so the two can be compared."},
+  {t:"CVE check", c:1, b:"If the question names a CVE, its card is fetched directly by ID.", why:"Changed: if that CVE is not in the data, the app says so, instead of answering with a different CVE.", eg:"\"Explain CVE-2021-44228\"\n→ Not in the knowledge base (NVD 2023 to 2026 only)"},
+  {t:"Search", c:1, b:"Two searches run. FAISS finds the children closest in meaning, using the index type picked in the settings. BM25 finds children that share exact words, which helps with IDs.", why:"Changed: if a filter is on (source, severity, year), the exact index is always used. Fast indexes lose most results under a filter."},
+  {t:"Reserve places", c:1, b:"The best few NIST, OWASP and MITRE matches are always passed on to the next step.", why:"Changed: this is new. About 3 in 4 pieces are CVE records, so without it a question like \"What is CSRF?\" came back as a list of CVEs.", eg:"Top results before: 29 of 40 were CVEs"},
+  {t:"Children to parents", c:1, b:"Each matched child is swapped for its parent, so the LLM gets the whole section or card.", why:"Changed: CVEs with the same text are shown once, with a note such as \"12 similar CVEs\"."},
+  {t:"Re-rank", b:"A second, slower model reads the question next to each candidate passage and scores how well it answers. The best 5 are kept."},
+  {t:"Ask the LLM", b:"The 5 passages are numbered and given to the LLM with strict rules: answer only from these, cite them like [1] or [2], and say so if they are not enough.", eg:"\"CSRF tricks a logged-in browser into sending a request the user did not intend [1]. Use anti-CSRF tokens and SameSite cookies [1][3].\""},
+  {t:"Show the answer", b:"The page shows the answer, one card for each passage with its source and similarity score, and how long each step took. The user can change the number of passages and the index type and see the effect."}
+];
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function setup(steps, id){
+  const strip=document.getElementById(id+"-strip"), panel=document.getElementById(id+"-panel"),
+        count=document.getElementById(id+"-count");
+  let cur=0; const btns=[];
+  steps.forEach((s,i)=>{
+    if(i){const a=document.createElement("span");a.className="arrow";a.textContent="→";a.setAttribute("aria-hidden","true");strip.appendChild(a);}
+    const b=document.createElement("button");b.type="button";b.className="step"+(s.c?" changed":"");b.setAttribute("role","tab");
+    b.innerHTML='<span class="n">'+(i+1)+'</span>'+esc(s.t);
+    b.addEventListener("click",()=>show(i));strip.appendChild(b);btns.push(b);
+  });
+  function show(i){
+    cur=(i+steps.length)%steps.length;const s=steps[cur];
+    btns.forEach((b,j)=>b.setAttribute("aria-selected",j===cur?"true":"false"));
+    panel.innerHTML="<h3>"+(cur+1)+". "+esc(s.t)+(s.c?'<span class="chip">changed</span>':"")+"</h3><p>"+esc(s.b)+"</p>"+
+      (s.why?'<p class="why">'+esc(s.why)+"</p>":"")+(s.eg?'<div class="eg">'+esc(s.eg)+"</div>":"");
+    count.textContent="Step "+(cur+1)+" of "+steps.length;
+  }
+  document.getElementById(id+"-prev").addEventListener("click",()=>show(cur-1));
+  document.getElementById(id+"-next").addEventListener("click",()=>show(cur+1));
+  show(0);
+}
+setup(BUILD,"build"); setup(ANS,"ans");
+</script>
+</body>
+</html>

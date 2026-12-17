@@ -1,0 +1,33 @@
+{
+  "file": "valid.jsonl",
+  "rows": 106183,
+  "bad_lines": 0,
+  "by_type": {
+    "section": 52742,
+    "semantic_chunk": 27112,
+    "control": 17707,
+    "definition": 8622
+  },
+  "distinct_source_pdfs": 592,
+  "matched_to_corpus_by_type": {
+    "section": 20805,
+    "semantic_chunk": 11020,
+    "control": 7370,
+    "definition": 3108
+  },
+  "section_items_parsed": 20797,
+  "section_parse_failures": 8,
+  "corpus_docs_with_items": 243,
+  "usable_docs_with_items": 232,
+  "usable_docs_total": 239,
+  "corpus_docs_not_in_file": [
+    "nist:ir7870",
+    "nist:sp500-19",
+    "nist:sp800-53ar5",
+    "nist:sp800-53r5",
+    "nist:sp800-59",
+    "nist:sp800-63b-4",
+    "nist:sp800-82r3",
+    "nist:sp800-90b"
+  ]
+}

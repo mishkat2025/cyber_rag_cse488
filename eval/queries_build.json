@@ -1,0 +1,18 @@
+{
+  "queries": {
+    "mitre_queries.jsonl": "50901ebb14202c4037dddf3d79c8292680d506e7fbd70f903c5075da2a89b1b6",
+    "nist_queries.jsonl": "a6fa7ee4bd7ea71ecb7863185e234b6cdbe4fa1f6e29e42f7912d902466081cb",
+    "owasp_queries.jsonl": "fe52caab51ddb2e2482f7589c103d1db7aa77cb22a38a4dd995742a156db35fb",
+    "parents.parquet": "9b4c81439687c98ff7b7c4b6fd48fb45b259a0b64d4d56112ef890745cd7267c"
+  },
+  "mitre_queries": {
+    "mitre_selected_queries.jsonl": "50901ebb14202c4037dddf3d79c8292680d506e7fbd70f903c5075da2a89b1b6",
+    "parents.parquet": "9b4c81439687c98ff7b7c4b6fd48fb45b259a0b64d4d56112ef890745cd7267c",
+    "mode": "file"
+  },
+  "nist_queries": {
+    "nist_drafted_queries.jsonl": "a6fa7ee4bd7ea71ecb7863185e234b6cdbe4fa1f6e29e42f7912d902466081cb",
+    "parents.parquet": "9b4c81439687c98ff7b7c4b6fd48fb45b259a0b64d4d56112ef890745cd7267c",
+    "mode": "file"
+  }
+}

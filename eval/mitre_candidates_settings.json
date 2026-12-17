@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "content_families": [
+    "campaigns",
+    "groups",
+    "software",
+    "tactics",
+    "techniques"
+  ],
+  "detection_re": "\\bdata (?:component|source)s?\\b|\\bcan be used to detect\\b|\\bdetection (?:strateg|analytic|opportunit)|\\bhow (?:can|could|should|would|do|does) (?:defenders?|organi[sz]ations?|analysts?|you|we|security teams?)\\b[^?]*\\b(?:detect|monitor)",
+  "min_recall": 0.8,
+  "min_q_words": 5,
+  "shortlist": {
+    "technique": 14,
+    "sub-technique": 10,
+    "software": 16,
+    "group": 12,
+    "campaign": 8
+  },
+  "order": "specific question naming its object > 'Describe attack \u2026' template > specific question not naming it; then not renamed; then seeded random",
+  "attr_groups": [
+    3,
+    8
+  ],
+  "attr_tool": [
+    1,
+    3
+  ],
+  "attr_per_kind": 15,
+  "seed": 42
+}

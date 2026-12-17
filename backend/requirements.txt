@@ -1,0 +1,8 @@
+# Everything the backend needs. Install PyTorch first (see the notes in requirements.txt).
+-r ../requirements.txt
+# LLM clients (notebook 02 installs these on demand; the backend never installs anything itself)
+langchain-openai==1.8.10
+langchain-google-genai==4.6.0
+langchain-groq==1.2.1
+# Only for the tests
+httpx==0.29.0

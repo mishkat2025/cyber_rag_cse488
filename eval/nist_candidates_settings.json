@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "min_body_words": 40,
+  "max_body_words": 300,
+  "min_recall": 0.9,
+  "min_margin": 0.15,
+  "shortlist": 60,
+  "per_doc": 1,
+  "front_matter": "^(?:[a-z]?\\d+(?:\\.\\d+)*\\.?\\s+|appendix\\s+[a-z0-9]+\\s*[.:\\u2013\\u2014-]?\\s*)?(?:(?:glossary|acronyms?|abbreviations|references?|bibliography)(?:\\s+(?:of|and|for)\\s+[\\w ,&-]+)?|table of contents|contents|list of (?:figures|tables|exhibits|appendices)|index|acknowledge?ments?|abstract|keywords|audience|authority|trademark information|disclaimer|errata|note to reviewers|patent disclosure notice|call for patent claims|document conventions|revision history|change log|reports on computer systems technology|comments? (?:on|to) (?:this|the) (?:publication|document))\\s*$",
+  "single_part_only": true,
+  "seed": 42,
+  "parents_sha256": "9b4c81439687c98ff7b7c4b6fd48fb45b259a0b64d4d56112ef890745cd7267c",
+  "items_file": "nist_qa_items.parquet"
+}

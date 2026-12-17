@@ -1,0 +1,63 @@
+{
+  "set": "bge_B",
+  "llms": [
+    "lmstudio:google/gemma-4-e4b",
+    "lmstudio:qwen3.5-4b",
+    "gemini:gemini-3.5-flash-lite",
+    "groq:openai/gpt-oss-20b"
+  ],
+  "llm_only_llms": [
+    "lmstudio:google/gemma-4-e4b",
+    "lmstudio:qwen3.5-4b",
+    "gemini:gemini-3.5-flash-lite",
+    "groq:openai/gpt-oss-20b"
+  ],
+  "max_tokens": 1024,
+  "pipeline": {
+    "hybrid": true,
+    "rerank": true,
+    "index": "flat"
+  },
+  "k": 5,
+  "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "prompts_sha": "92bd7a6cf18d",
+  "queries_sig": "f7751d8f449c0507",
+  "parents_sha256": "9b4c81439687c98ff7b7c4b6fd48fb45b259a0b64d4d56112ef890745cd7267c",
+  "in_scope": [
+    "nist-05",
+    "nist-06",
+    "nist-08",
+    "nist-11",
+    "nist-14",
+    "nist-16",
+    "nist-20",
+    "mitre-02",
+    "mitre-03",
+    "mitre-06",
+    "mitre-12",
+    "mitre-16",
+    "mitre-18",
+    "mitre-20",
+    "owasp-02",
+    "owasp-06",
+    "owasp-07",
+    "owasp-13",
+    "owasp-14",
+    "owasp-16"
+  ],
+  "out_of_scope": [
+    "oos-01",
+    "oos-02",
+    "oos-03",
+    "oos-04",
+    "oos-05",
+    "oos-06",
+    "oos-07"
+  ],
+  "out_of_scope_sha": "78f628d538567957f2cddc4fabd3e224941c51b26838d81dab3843d36e082b40",
+  "complete": true,
+  "errors": [],
+  "missing_llms": [],
+  "generated_on": "2026-12-17",
+  "seconds": 1201.6
+}

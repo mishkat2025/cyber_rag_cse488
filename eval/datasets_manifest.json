@@ -1,0 +1,20 @@
+{
+  "attackqa": {
+    "repo": "sambanovasystems/attackqa",
+    "file": "attackqa.parquet",
+    "commit": "1cecfc248dc85a1efa69e7a8edc18e107fa58459",
+    "size_bytes": 7176577,
+    "sha256": "180423ce22c327ad2f99a89b5adcf4b8ad09c98f14d358af1b7061049d22ea85",
+    "license": "apache-2.0",
+    "recorded_on": "2026-12-17"
+  },
+  "nist_qa": {
+    "repo": "ethanolivertroy/nist-cybersecurity-training",
+    "file": "valid.jsonl",
+    "commit": "ebb2360a257ea4c414991412d09b16c97967c6a0",
+    "size_bytes": 200688962,
+    "sha256": "74f9199b25bb2c7197915049e351af0aa619c77a6b1b429cdb2ea2f6daf577d3",
+    "license": "cc0-1.0",
+    "recorded_on": "2026-12-17"
+  }
+}

@@ -1,0 +1,10 @@
+set,source,children before,removed: exact,removed: near (Jaccard ≥ 0.9),children after,MITRE pairs across cards (kept)
+bge_A,NIST,66927,493,206,66228,0
+bge_A,OWASP,4938,2,3,4933,0
+bge_A,MITRE,4495,0,0,4495,1
+bge_B,NIST,31738,110,80,31548,0
+bge_B,OWASP,2794,1,0,2793,0
+bge_B,MITRE,4495,0,0,4495,1
+minilm_A,NIST,66927,493,206,66228,0
+minilm_A,OWASP,4938,2,3,4933,0
+minilm_A,MITRE,7553,0,0,7553,15

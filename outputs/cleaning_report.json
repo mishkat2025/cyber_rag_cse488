@@ -1,0 +1,43 @@
+{
+ "removed_items": {
+  "NIST e-mail addresses masked": 1575,
+  "NIST header/footer lines": 31126,
+  "NIST repeated heading lines": 5851,
+  "NIST split sentences re-joined": 30375,
+  "NIST page-number lines": 17504,
+  "NIST table-of-contents lines": 10744,
+  "NIST tables of contents cut from text": 308,
+  "NIST line-end hyphens kept (compound words)": 3518,
+  "NIST reference sections": 160,
+  "NIST words re-joined across line ends": 5347,
+  "NIST table-of-contents sections": 33,
+  "NIST prose kept after reference/TOC entries": 24,
+  "NIST reference lists cut from text": 29,
+  "NIST sub-sections of reference/TOC sections": 24,
+  "NIST ligature codes repaired": 188,
+  "OWASP HTML comments removed": 22,
+  "OWASP images removed": 69,
+  "OWASP links unwrapped": 4468,
+  "OWASP e-mail addresses masked": 2,
+  "MITRE citations removed": 32077,
+  "MITRE links unwrapped": 26801,
+  "MITRE e-mail addresses masked": 3
+ },
+ "words": {
+  "words before": {
+   "NIST": 5872923,
+   "OWASP": 353287,
+   "MITRE": 854328
+  },
+  "words after": {
+   "NIST": 5456858,
+   "OWASP": 348186,
+   "MITRE": 727306
+  },
+  "removed": {
+   "NIST": 0.0708446203023605,
+   "OWASP": 0.014438685827669828,
+   "MITRE": 0.14868060042512943
+  }
+ }
+}

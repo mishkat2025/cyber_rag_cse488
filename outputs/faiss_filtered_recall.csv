@@ -1,0 +1,7 @@
+family,setting,filter,allowed rows,share of corpus,Recall@40 vs filtered Flat,results returned (of 40)
+IVF-Flat,ivf1024_flat nprobe=128,OWASP (small source),4933,0.065,0.822,39.7
+IVF-Flat,ivf1024_flat nprobe=128,NIST (large source),66228,0.875,0.906,40.0
+IVF-Flat,ivf1024_flat nprobe=128,MITRE groups (182 cards),752,0.01,0.606,35.5
+HNSW,hnsw16 efSearch=128,OWASP (small source),4933,0.065,0.652,38.0
+HNSW,hnsw16 efSearch=128,NIST (large source),66228,0.875,0.807,40.0
+HNSW,hnsw16 efSearch=128,MITRE groups (182 cards),752,0.01,0.3,17.9
