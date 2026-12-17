@@ -256,6 +256,21 @@ class LLMProblemTests(ApiCase):
         for url in ("http://x:1", "http://x:1/", "http://x:1/v1", "http://x:1/v1/"):
             self.assertEqual(LLMClient("lmstudio", base_url=url).base_url, "http://x:1/v1")
 
+    def test_other_citation_brackets(self):
+        llm = LLMClient("groq")
+        llm._chat = mock.Mock(invoke=mock.Mock(return_value=mock.Mock(content="Uses it \u30101\u3011\u30102, 3\u3011.",
+                                                                      response_metadata={})))
+        self.assertEqual(llm.generate("p", "s")[0], "Uses it [1][2, 3].")
+
+    def test_model_listed_with_its_publisher(self):
+        data = json.dumps({"data": [{"id": "qwen/qwen3.5-4b", "type": "vlm", "state": "loaded",
+                                     "loaded_context_length": 8192}]}).encode()
+        url, _ = self.local_server(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n" % len(data) + data)
+        llm = LLMClient("lmstudio", "qwen3.5-4b", base_url=url)
+        self.assertTrue(llm.check())
+        self.assertEqual((llm.served, llm._client().model_name, llm.id),
+                         ("qwen/qwen3.5-4b", "qwen/qwen3.5-4b", "lmstudio:qwen3.5-4b"))
+
     def test_empty_answer(self):
         llm = LLMClient("lmstudio")
         llm._chat = mock.Mock(invoke=mock.Mock(return_value=mock.Mock(content="<think>hm</think>")))
@@ -289,6 +304,7 @@ class OtherEndpointTests(ApiCase):
     def test_web_page(self):
         page = self.client.get("/")
         self.assertIn('<div id="root">', page.text)
+        self.assertEqual(page.headers["cache-control"], "no-cache")
         script = re.search(r'src="(/assets/[^"]+\.js)"', page.text).group(1)
         self.assertTrue(self.client.get(script).headers["content-type"].startswith("text/javascript"))
         self.assertEqual(self.client.get("/../.env").status_code, 404)

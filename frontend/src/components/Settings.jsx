@@ -31,8 +31,11 @@ export function defaultSettings(config) {
 
 const offered = (s, config) => config.filters.documents.filter((d) => s.sources.includes(d.source))
 const chosenDoc = (s, config) => offered(s, config).find((d) => docLabel(d) === s.document)
-const mitreFilters = (s) => (s.sources.includes('MITRE') && !s.document ? s.attack_types.length + s.tactics.length : 0)
-const filtered = (s, config) => s.sources.length < config.filters.sources.length || s.document !== '' || mitreFilters(s) > 0
+// All object types ticked is the same as none: nothing is filtered out
+const chosenTypes = (s, config) => (s.attack_types.length < config.filters.attack_types.length ? s.attack_types : [])
+const mitreFilters = (s, config) => (
+  s.sources.includes('MITRE') && !s.document ? chosenTypes(s, config).length + s.tactics.length : 0)
+const filtered = (s, config) => s.sources.length < config.filters.sources.length || s.document !== '' || mitreFilters(s, config) > 0
 
 /** Why these settings cannot be used, or null. */
 export function settingsProblem(s, config) {
@@ -51,8 +54,8 @@ export function toRequest(question, s, config) {
   if (index.param) body[index.param] = s.params[s.index_type]
   if (s.sources.length < config.filters.sources.length) body.sources = s.sources
   if (s.document) body.doc_id = chosenDoc(s, config).doc_id
-  if (mitreFilters(s)) {
-    if (s.attack_types.length) body.attack_types = s.attack_types
+  if (mitreFilters(s, config)) {
+    if (chosenTypes(s, config).length) body.attack_types = s.attack_types
     if (s.tactics.length) body.tactics = s.tactics
   }
   return body
@@ -152,7 +155,7 @@ export default function Settings({ config, health, settings: s, onChange, proble
             </>
           )}
           {index.type !== 'flat' && filtered(s, config) && (
-            <p className="note warn">A filter is on, so exact search is used instead of {INDEX_NAMES[s.index_type]}.</p>
+            <p className="note">A filter is on, so exact search is used instead of {INDEX_NAMES[s.index_type]}.</p>
           )}
         </div>
 
@@ -171,7 +174,7 @@ export default function Settings({ config, health, settings: s, onChange, proble
         <div className="field">
           <label htmlFor="document">Only one document</label>
           <input id="document" type="search" list="documents" value={s.document} autoComplete="off"
-                 placeholder="Any NIST or OWASP title" onChange={(e) => set({ document: e.target.value })} />
+                 placeholder="Type part of a title" onChange={(e) => set({ document: e.target.value })} />
           <datalist id="documents">
             {offered(s, config).map((d) => <option key={d.doc_id} value={docLabel(d)} />)}
           </datalist>
@@ -179,7 +182,7 @@ export default function Settings({ config, health, settings: s, onChange, proble
 
         {s.sources.includes('MITRE') && !s.document && (
           <details>
-            <summary>MITRE ATT&amp;CK filters{mitreFilters(s) ? ` (${mitreFilters(s)})` : ''}</summary>
+            <summary>MITRE ATT&amp;CK filters{mitreFilters(s, config) ? ` (${mitreFilters(s, config)})` : ''}</summary>
             <p className="note">These limit MITRE passages only.</p>
             <Checks legend="Object type" options={config.filters.attack_types} chosen={s.attack_types}
                     onChange={(v) => set({ attack_types: v })} />

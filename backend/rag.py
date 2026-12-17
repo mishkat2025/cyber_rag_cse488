@@ -542,6 +542,7 @@ def check_citations(answer, k):
 
 # ═══ 5. The LLM (notebook 02, Cell 15) ═══
 THINK_BLOCK = re.compile(r"<think>.*?</think>\s*", flags=re.DOTALL)
+CJK_CITATION = re.compile(r"\u3010(\d+(?:\s*[,\u2013-]\s*\d+)*)\u3011")     # gpt-oss sometimes writes 【1】 instead of [1]
 
 
 def hide_keys(text):
@@ -570,6 +571,7 @@ class LLMClient:
         self.context = self.opt["context"]
         self.id = f"{provider}:{self.model}"
         self.local = provider == "lmstudio"
+        self.served = self.model                                 # the name LM Studio lists it under
         self._chat = None
 
     def check(self):
@@ -607,12 +609,17 @@ class LLMClient:
             raise LLMUnavailable("llm_unreachable", f"LM Studio's server does not answer at {root}. "
                                  "Open LM Studio and start it (Developer tab, Start Server).") from e
         chat = [i for i, m in models.items() if m.get("type") != "embeddings" and "embed" not in i]
-        if self.model not in chat:
+        # LM Studio adds the publisher to some downloads: "qwen3.5-4b" and "qwen/qwen3.5-4b" are the same model
+        same = [i for i in chat if i.split("/")[-1] == self.model.split("/")[-1]]
+        if self.model not in chat and not same:
             raise LLMUnavailable("llm_model_missing", f"The model '{self.model}' is not downloaded in LM Studio. "
                                  f"Downloaded: {', '.join(chat) or 'none'}.")
-        info = models[self.model]
+        served = self.model if self.model in chat else same[0]
+        if served != self.served:
+            self.served, self._chat = served, None
+        info = models[served]
         in_memory = [i for i in chat if models[i].get("state") == "loaded"]
-        return self.model in in_memory and (info.get("loaded_context_length") or 0) >= cfg.LLM_CONTEXT, in_memory
+        return served in in_memory and (info.get("loaded_context_length") or 0) >= cfg.LLM_CONTEXT, in_memory
 
     def _load_lmstudio(self, in_memory):
         """`lms load` with the context length we need; one chat model in memory at a time."""
@@ -625,7 +632,7 @@ class LLMClient:
         try:
             for other in in_memory:
                 subprocess.run([lms, "unload", other], capture_output=True, timeout=60)
-            res = subprocess.run([lms, "load", self.model, "--context-length", str(cfg.LLM_CONTEXT), "-y"],
+            res = subprocess.run([lms, "load", self.served, "--context-length", str(cfg.LLM_CONTEXT), "-y"],
                                  capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
         except (OSError, subprocess.TimeoutExpired) as e:
             raise LLMUnavailable("llm_not_loaded", f"LM Studio could not load '{self.model}' ({type(e).__name__}).") from e
@@ -647,7 +654,7 @@ class LLMClient:
                 extra["thinking_budget"] = 0
             elif self.provider == "groq":
                 extra["reasoning_effort"] = "low"
-            self._chat = init_chat_model(f"{self.opt['lc']}:{self.model}", temperature=0, **extra)
+            self._chat = init_chat_model(f"{self.opt['lc']}:{self.served}", temperature=0, **extra)
         return self._chat
 
     def generate(self, prompt, system):
@@ -658,7 +665,7 @@ class LLMClient:
             raise self._explain(e) from e
         answer = reply.content if isinstance(reply.content, str) else "".join(
             part.get("text", "") for part in reply.content if isinstance(part, dict))
-        answer = THINK_BLOCK.sub("", answer).strip()
+        answer = CJK_CITATION.sub(r"[\1]", THINK_BLOCK.sub("", answer)).strip()
         if not answer or answer.startswith("<think>"):
             raise LLMUnavailable("llm_empty_answer", "The LLM returned an empty answer. Ask again.")
         finish = (getattr(reply, "response_metadata", None) or {}).get("finish_reason", "")

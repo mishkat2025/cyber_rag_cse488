@@ -16,6 +16,7 @@ export default function App() {
   const [marked, setMarked] = useState(null)          // the source highlighted by a click on a citation
   const [tab, setTab] = useState('sources')
   const nextId = useRef(1)
+  const evidence = useRef(null)
 
   const checkHealth = useCallback(() => getHealth().then(setHealth, () => setHealth(null)), [])
 
@@ -40,6 +41,10 @@ export default function App() {
     return () => { clearInterval(timer); window.removeEventListener('focus', checkHealth) }
   }, [config, checkHealth])
 
+  useEffect(() => {                                   // a new view starts at the top, unless a source is marked
+    if (!marked) evidence.current?.scrollTo(0, 0)
+  }, [tab, selectedId, marked])
+
   const send = async (question, body) => {
     const id = nextId.current++
     const update = (change) => setEntries((all) => all.map((e) => (e.id === id ? { ...e, ...change } : e)))
@@ -59,6 +64,12 @@ export default function App() {
     setSelectedId(entryId)
     setTab('sources')
     setMarked({ entryId, n, at: Date.now() })         // a new object, so a second click scrolls again
+  }
+
+  const showEvidence = (entryId) => {
+    setSelectedId(entryId)
+    setMarked(null)
+    if (window.matchMedia('(max-width: 900px)').matches) evidence.current.scrollIntoView()     // it is below the chat there
   }
 
   if (!config) {
@@ -84,13 +95,13 @@ export default function App() {
             maxChars={config.limits.question_max_chars} model={modelName(settings.llm)}
             onAsk={(q) => send(q, toRequest(q, settings, config))}
             onRetry={(e) => send(e.question, toRequest(e.question, settings, config))}
-            onSelect={(id) => { setSelectedId(id); setMarked(null) }} onCite={showSource} />
-      <section className="evidence" aria-label="Evidence">
+            onSelect={showEvidence} onCite={showSource} />
+      <section className="evidence" ref={evidence} aria-label="Evidence">
         <div className="tabs">
-          <button aria-pressed={tab === 'sources'} onClick={() => setTab('sources')}>
+          <button aria-pressed={tab === 'sources'} onClick={() => { setTab('sources'); setMarked(null) }}>
             Sources{response ? ` (${response.passages.length})` : ''}
           </button>
-          <button aria-pressed={tab === 'diagnostics'} onClick={() => setTab('diagnostics')}>Diagnostics</button>
+          <button aria-pressed={tab === 'diagnostics'} onClick={() => { setTab('diagnostics'); setMarked(null) }}>Diagnostics</button>
         </div>
         {response && entries.length > 1 && <p className="evidence-for">For: {selected.question}</p>}
         {!response && (

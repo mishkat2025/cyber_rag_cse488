@@ -12,7 +12,7 @@ if (-not (Test-Path -LiteralPath $python)) {
     exit 1
 }
 if (Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue) {
-    Write-Host "Port $Port is already in use. Is CyberRAG already running? Otherwise use: run.ps1 -Port 8001"
+    Write-Host "Port $Port is already in use. Is CyberRAG already running? Otherwise use another port:`n  powershell -ExecutionPolicy Bypass -File run.ps1 -Port 8001"
     exit 1
 }
 if ($Build -or -not (Test-Path -LiteralPath "frontend\dist\index.html")) {
@@ -21,8 +21,10 @@ if ($Build -or -not (Test-Path -LiteralPath "frontend\dist\index.html")) {
         exit 1
     }
     Push-Location frontend
-    if (-not (Test-Path -LiteralPath "node_modules")) { npm.cmd ci }
-    if ($LASTEXITCODE) { Pop-Location; exit 1 }
+    if (-not (Test-Path -LiteralPath "node_modules")) {
+        npm.cmd ci
+        if ($LASTEXITCODE) { Pop-Location; exit 1 }
+    }
     npm.cmd run build
     if ($LASTEXITCODE) { Pop-Location; exit 1 }
     Pop-Location

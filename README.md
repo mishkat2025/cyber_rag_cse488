@@ -14,12 +14,14 @@ CSE488 Big Data Analytics, East West University, Fall 2026.
 
 ## Windows
 
-You need Python 3.11, [LM Studio](https://lmstudio.ai), and [Node.js](https://nodejs.org) 22.12 or newer only if you want
-to change the web page.
+You need Python 3.11 and [LM Studio](https://lmstudio.ai). [Node.js](https://nodejs.org) 22.12 or newer is needed only to
+build the web page: after changing it, or when `frontend/dist` is missing.
 
 **First time**
 
-1. In the project folder, create the Python environment. Skip this if `.venv` already exists.
+1. The large files are not in Git. If you cloned the repository, copy `data/processed`, `index`, `models` and
+   `frontend/dist` from the build PC into the project folder, or run notebook 01 and then 02 to make the first three.
+2. In the project folder, create the Python environment. Skip this if `.venv` already exists.
 
    ```powershell
    py -3.11 -m venv .venv
@@ -27,8 +29,8 @@ to change the web page.
    .venv\Scripts\python.exe -m pip install -r backend\requirements.txt
    ```
 
-   Without an NVIDIA card, use `pip install torch==2.14.1` in place of the second line.
-2. In LM Studio, download `google/gemma-4-e4b` and `qwen3.5-4b`.
+   Without an NVIDIA card, use `.venv\Scripts\python.exe -m pip install torch==2.14.1` in place of the second line.
+3. In LM Studio, download `google/gemma-4-e4b` and `qwen3.5-4b` (it may be listed as `qwen/qwen3.5-4b`).
 
 **Every time**
 
@@ -57,7 +59,7 @@ You need macOS 15 or newer (for `faiss-cpu` 1.16.1), Python 3.11 and LM Studio.
    .venv/bin/python -m pip install torch==2.14.1
    .venv/bin/python -m pip install -r backend/requirements.txt
    ```
-3. In LM Studio, download `google/gemma-4-e4b` and `qwen3.5-4b`.
+3. In LM Studio, download `google/gemma-4-e4b` and `qwen3.5-4b` (it may be listed as `qwen/qwen3.5-4b`).
 
 **Every time**
 
@@ -100,7 +102,7 @@ All other settings are in `backend/config.py`. The prompts are in `backend/promp
 | "LM Studio's server does not answer" | Start the server in LM Studio's Developer tab |
 | "The model … is not downloaded" | Download it in LM Studio |
 | "The backend does not answer" | Start the app again and wait for "Ready" |
-| "Port 8000 is already in use" | The app is already running, or use another port: `run.ps1 -Port 8001`, `bash run.sh --port 8001` |
+| "Port 8000 is already in use" | The app is already running, or add `-Port 8001` (Windows) or `--port 8001` (Mac) to the start command |
 | "Missing for set bge_B: …" | That file was not copied. Copy it from the PC |
 
 ## For development
@@ -111,14 +113,20 @@ Run the tests (about one minute; they do not use the LLM):
 .venv\Scripts\python.exe -m unittest discover -s backend/tests -t .
 ```
 
-Change the web page with live reload: start the app, then run this and open http://localhost:5173.
+**Change the web page** with live reload: start the app, then run this and open http://localhost:5173.
 
 ```powershell
 npm --prefix frontend install
 npm --prefix frontend run dev
 ```
 
-Build the page again after a change: `run.ps1 -Build` or `bash run.sh --build`.
+Build the page again after a change, then start the app:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File run.ps1 -Build
+```
+
+On the Mac: `bash run.sh --build`.
 
 API documentation: http://127.0.0.1:8000/docs
 

@@ -5,6 +5,10 @@ import { CITATION, citedNumbers } from '../format.js'
 
 /** Turns "[2][4]" in the answer's text (not in code) into <cite> elements. */
 function remarkCitations() {
+  // Without this, a line such as "[1]: https://…" would vanish and turn every [1] into an outside link
+  const data = this.data()
+  data.micromarkExtensions = [...(data.micromarkExtensions ?? []), { disable: { null: ['definition'] } }]
+
   const walk = (node) => {
     if (!node.children) return
     node.children = node.children.flatMap((child) => {
@@ -29,9 +33,12 @@ const Evidence = createContext(null)               // { passages, marked, onCite
 
 const PLUGINS = [remarkGfm, remarkCitations]
 
+// Models sometimes answer in full and add the refusal sentence for one missing detail. That is not a refusal.
+const OPENS_WITH_REFUSAL = /^\W*the (retrieved )?(sources|passages) do not contain/i
+
 function notices(r) {
   const out = []
-  if (r.refused) {
+  if (r.refused_loose && (OPENS_WITH_REFUSAL.test(r.answer) || !r.citations.length)) {
     out.push(['info', 'Not enough information in the sources',
       'The answer says what the sources do cover. Try other words, more sources, or fewer filters.'])
   } else if (r.refused_loose) {

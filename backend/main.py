@@ -43,6 +43,15 @@ class AskRequest(BaseModel):
     index_check: bool = Field(False, description="Also compare the chosen index with exact search")
 
 
+class WebPage(StaticFiles):
+    """The browser asks again for index.html each time, so a new build shows at once."""
+    def file_response(self, *args, **kwargs):
+        reply = super().file_response(*args, **kwargs)
+        if reply.headers.get("content-type", "").startswith("text/html"):
+            reply.headers["Cache-Control"] = "no-cache"
+        return reply
+
+
 def error(status, code, message):
     return JSONResponse({"error": {"code": code, "message": message}}, status_code=status)
 
@@ -124,11 +133,12 @@ def create_app(pipeline=None):
 
     # The built React app. It comes last, so the endpoints above win.
     if (cfg.WEB_DIR / "index.html").exists():
-        app.mount("/", StaticFiles(directory=cfg.WEB_DIR, html=True), name="web")
+        app.mount("/", WebPage(directory=cfg.WEB_DIR, html=True), name="web")
     else:
         @app.get("/", include_in_schema=False)
         def no_page():
-            return error(404, "no_web_page", "The web page is not built yet. Run run.ps1 -Build or bash run.sh --build.")
+            return error(404, "no_web_page", "The web page is not built yet. "
+                         "See 'Change the web page' in README.md.")
 
     return app
 
