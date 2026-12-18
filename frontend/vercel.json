@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/:call(ask|config|health)", "destination": "https://overcoat-causing-take.ngrok-free.dev/:call" },
+    { "source": "/parent/:id", "destination": "https://overcoat-causing-take.ngrok-free.dev/parent/:id" }
+  ]
+}

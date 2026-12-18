@@ -2,8 +2,10 @@
 
     python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 """
+import datetime
 import logging
 import mimetypes
+import threading
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
@@ -52,6 +54,31 @@ class WebPage(StaticFiles):
         return reply
 
 
+class DailyLimit:
+    """Counts questions per day for everyone together (config.DAILY_LIMIT)."""
+    def __init__(self, limit):
+        self.limit, self.day, self.count, self.lock = limit, None, 0, threading.Lock()
+
+    def take(self):
+        """True if one more question is allowed today (and counts it)."""
+        if self.limit is None:
+            return True
+        with self.lock:
+            today = datetime.date.today()
+            if today != self.day:
+                self.day, self.count = today, 0
+            if self.count >= self.limit:
+                return False
+            self.count += 1
+            return True
+
+    def give_back(self):
+        """A question that failed does not count."""
+        if self.limit is not None:
+            with self.lock:
+                self.count = max(0, self.count - 1)
+
+
 def error(status, code, message):
     return JSONResponse({"error": {"code": code, "message": message}}, status_code=status)
 
@@ -72,6 +99,7 @@ def create_app(pipeline=None):
         yield
 
     app = FastAPI(title="CyberRAG", lifespan=lifespan)
+    daily = DailyLimit(cfg.DAILY_LIMIT)
 
     @app.exception_handler(BadRequest)
     async def bad_request(_: Request, e: BadRequest):
@@ -93,7 +121,14 @@ def create_app(pipeline=None):
     # Plain `def`: FastAPI runs these in worker threads, so a slow answer does not block /health
     @app.post("/ask")
     def ask(body: AskRequest, request: Request):
-        return request.app.state.rag.ask(**body.model_dump())
+        if not daily.take():
+            return error(429, "daily_limit", f"This online demo answers at most {cfg.DAILY_LIMIT} questions a day, "
+                                             "and today's are used up. Please try again tomorrow.")
+        try:
+            return request.app.state.rag.ask(**body.model_dump())
+        except Exception:
+            daily.give_back()
+            raise
 
     @app.get("/config")
     def get_config(request: Request):

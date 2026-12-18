@@ -579,7 +579,8 @@ class LLMClient:
            Returns False when LM Studio still has to load the model, else True."""
         if self.opt["key"] and not os.environ.get(self.opt["key"]):
             raise LLMUnavailable("llm_no_key", f"{self.opt['key']} was not found. Add the line "
-                                 f"{self.opt['key']}=your-key to the .env file and restart the backend.")
+                                 f"{self.opt['key']}=your-key to the .env file and restart the backend. "
+                                 "On a Hugging Face Space, add it under Settings, Variables and secrets.")
         if importlib.util.find_spec(self.opt["pkg"].replace("-", "_")) is None:
             raise LLMUnavailable("llm_no_package", f"The Python package {self.opt['pkg']} is not installed. "
                                  "Run: pip install -r backend/requirements.txt")

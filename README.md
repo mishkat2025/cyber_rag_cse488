@@ -95,6 +95,29 @@ These lines are optional, in the same file:
 
 All other settings are in `backend/config.py`. The prompts are in `backend/prompts.py`.
 
+## Online (Vercel page, backend on this PC)
+
+The page is on Vercel. It forwards its calls (`/ask`, `/config`, `/health`, `/parent/...`) to this PC through an
+ngrok tunnel; the address is in `frontend/vercel.json`. The site works only while these run on the PC:
+
+1. LM Studio's server (Developer tab, Start Server).
+2. The backend, from the project folder, on port 8001:
+
+   ```powershell
+   $env:CYBER_RAG_LLMS = "lmstudio:google/gemma-4-e4b,lmstudio:qwen3.5-4b,groq:openai/gpt-oss-20b,gemini:gemini-3.5-flash-lite"; $env:CYBER_RAG_DAILY_LIMIT = "100"
+   .venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8001
+   ```
+
+   `CYBER_RAG_LLMS` is the list of models offered: remove Groq and Gemini to keep visitors off your API keys.
+   `CYBER_RAG_DAILY_LIMIT` is the most questions per day for everyone together.
+3. The tunnel: `ngrok http 8001` (the free plan always gets the same address).
+
+After changing the page, publish it again from `frontend`: `npx vercel --prod`. ngrok's free plan allows 20,000
+requests a month, and every open page checks the backend every 30 seconds, so close it when you are done.
+
+`deploy/` holds a Docker setup for a Hugging Face Space (`deploy/stage_space.py` copies the files it needs). Docker
+Spaces need Hugging Face PRO.
+
 ## When something goes wrong
 
 | Message | What to do |

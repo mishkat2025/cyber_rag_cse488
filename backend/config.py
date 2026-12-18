@@ -121,6 +121,12 @@ LLM_OPTIONS = {
 # The default above is always offered too. The choice is sent with each question ("llm" in POST /ask).
 LLM_CHOICES = [("lmstudio", "google/gemma-4-e4b"), ("lmstudio", "qwen3.5-4b"),
                ("gemini", "gemini-3.5-flash-lite"), ("groq", "openai/gpt-oss-20b")]
+# env CYBER_RAG_LLMS: offer only these, e.g. "groq:openai/gpt-oss-20b,gemini:gemini-3.5-flash-lite" (online hosting)
+if os.environ.get("CYBER_RAG_LLMS"):
+    LLM_CHOICES = [tuple(c.strip().split(":", 1)) for c in os.environ["CYBER_RAG_LLMS"].split(",") if c.strip()]
+# env CYBER_RAG_DAILY_LIMIT: most questions per day for everyone together, so strangers cannot use up an API key.
+# Left out = no limit (on your own PC).
+DAILY_LIMIT = int(os.environ["CYBER_RAG_DAILY_LIMIT"]) if os.environ.get("CYBER_RAG_DAILY_LIMIT") else None
 LLM_CONTEXT    = 8192         # context window LM Studio loads the model with
 LLM_MAX_TOKENS = 1024         # longest answer
 LLM_TOKEN_MARGIN = 1.2    # safety margin on the estimated prompt length (measured on this corpus)

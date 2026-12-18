@@ -13,7 +13,7 @@ export default function ModelPicker({ llms, health, value, onChange }) {
     <div className="model">
       <label htmlFor="llm" className="hidden">Model</label>
       <select id="llm" value={value} onChange={(e) => onChange(e.target.value)}>
-        {[true, false].map((local) => (
+        {[true, false].filter((local) => llms.some((m) => m.local === local)).map((local) => (
           <optgroup key={String(local)} label={local ? 'On this computer' : 'Online'}>
             {llms.filter((m) => m.local === local).map((m) => <option key={m.id} value={m.id}>{modelName(m.id)}</option>)}
           </optgroup>
