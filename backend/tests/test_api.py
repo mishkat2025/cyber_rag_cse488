@@ -271,6 +271,18 @@ class LLMProblemTests(ApiCase):
         self.assertEqual((llm.served, llm._client().model_name, llm.id),
                          ("qwen/qwen3.5-4b", "qwen/qwen3.5-4b", "lmstudio:qwen3.5-4b"))
 
+    def test_model_names_that_differ_between_computers(self):
+        gemma, qwen = LLMClient("lmstudio", "google/gemma-4-e4b"), LLMClient("lmstudio", "qwen3.5-4b")
+        for listed, model, expected in (
+                (["google/gemma-4-e4b", "google/gemma-4-e4b-qat"], gemma, "google/gemma-4-e4b"),   # exact wins
+                (["gemma-4-e4b@q4_0"], gemma, "gemma-4-e4b@q4_0"),
+                (["google/gemma-4-e4b-qat", "qwen3.5-4b"], gemma, "google/gemma-4-e4b-qat"),
+                (["qwen/qwen3.5-4b"], qwen, "qwen/qwen3.5-4b"),
+                (["qwen3.5-4b-3d-coder", "qwen3.5-4b-mlx"], qwen, "qwen3.5-4b-mlx"),             # shortest
+                (["qwen3.5-9b", "qwen3.5-4bx"], qwen, None)):                                    # not the same model
+            with self.subTest(listed):
+                self.assertEqual(model.find_model(listed), expected)
+
     def test_empty_answer(self):
         llm = LLMClient("lmstudio")
         llm._chat = mock.Mock(invoke=mock.Mock(return_value=mock.Mock(content="<think>hm</think>")))

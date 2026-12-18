@@ -610,17 +610,27 @@ class LLMClient:
             raise LLMUnavailable("llm_unreachable", f"LM Studio's server does not answer at {root}. "
                                  "Open LM Studio and start it (Developer tab, Start Server).") from e
         chat = [i for i, m in models.items() if m.get("type") != "embeddings" and "embed" not in i]
-        # LM Studio adds the publisher to some downloads: "qwen3.5-4b" and "qwen/qwen3.5-4b" are the same model
-        same = [i for i in chat if i.split("/")[-1] == self.model.split("/")[-1]]
-        if self.model not in chat and not same:
+        served = self.find_model(chat)
+        if served is None:
             raise LLMUnavailable("llm_model_missing", f"The model '{self.model}' is not downloaded in LM Studio. "
                                  f"Downloaded: {', '.join(chat) or 'none'}.")
-        served = self.model if self.model in chat else same[0]
         if served != self.served:
             self.served, self._chat = served, None
         info = models[served]
         in_memory = [i for i in chat if models[i].get("state") == "loaded"]
         return served in in_memory and (info.get("loaded_context_length") or 0) >= cfg.LLM_CONTEXT, in_memory
+
+    def find_model(self, chat):
+        """The name LM Studio lists our model under, or None. LM Studio's names differ between computers and
+           downloads: "qwen3.5-4b" can be "qwen/qwen3.5-4b", "google/gemma-4-e4b" can be "gemma-4-e4b@q4_0"
+           or "google/gemma-4-e4b-qat". An exact match wins; otherwise the shortest name that starts with ours."""
+        if self.model in chat:
+            return self.model
+        want = self.model.split("/")[-1].lower()
+        base = {i: i.split("/")[-1].split("@")[0].lower() for i in chat}
+        same = [i for i in chat if base[i] == want]
+        longer = sorted((i for i in chat if base[i].startswith(want + "-")), key=len)
+        return (same or longer or [None])[0]
 
     def _load_lmstudio(self, in_memory):
         """`lms load` with the context length we need; one chat model in memory at a time."""
