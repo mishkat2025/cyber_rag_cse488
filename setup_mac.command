@@ -36,6 +36,7 @@ uv pip install --python .venv/bin/python torch==2.14.1 || stop "could not instal
 uv pip install --python .venv/bin/python -r backend/requirements.txt || stop "could not install the packages."
 
 step "4/4  Data files and models (the same checks the app makes when it starts)"
+# The data bundle: the zip, or the folder Safari makes when it unpacks the zip by itself
 for zip in "cyberrag_mac_files.zip" "$HOME/Downloads/cyberrag_mac_files.zip"; do
   if [ -f "$zip" ]; then
     echo "Unpacking $zip (files already here are kept) ..."
@@ -43,7 +44,14 @@ for zip in "cyberrag_mac_files.zip" "$HOME/Downloads/cyberrag_mac_files.zip"; do
     break
   fi
 done
-.venv/bin/python - <<'PY' || stop "the data files are missing or do not match (see the line above). Put cyberrag_mac_files.zip into this folder or into Downloads, then run this file again."
+for dir in "cyberrag_mac_files" "$HOME/Downloads/cyberrag_mac_files"; do
+  if [ -d "$dir/data" ]; then
+    echo "Copying the files from $dir (files already here are kept) ..."
+    cp -Rn "$dir"/. . || stop "could not copy the files from $dir."
+    break
+  fi
+done
+.venv/bin/python - <<'PY'
 import sys
 import torch
 from backend import config as cfg
@@ -55,10 +63,16 @@ try:
     local_model(cfg.RERANK_MODEL)
 except ArtifactError as e:
     print(f"Problem: {e}")
-    sys.exit(1)
+    sys.exit(3)
 gpu = "Apple GPU (MPS)" if torch.backends.mps.is_available() else "CPU only"
 print(f"OK: {store.n_children:,} passages of set {store.tag}, all indexes and both models found. Device: {gpu}.")
 PY
+check=$?
+if [ $check -eq 3 ]; then
+  stop "the data files are missing or do not match (see the Problem line above). Put cyberrag_mac_files.zip, or the folder Safari unpacked it into, into this folder or into Downloads, then run this file again."
+elif [ $check -ne 0 ]; then
+  stop "the Python check failed (see the error above). If it mentions OMP, run: KMP_DUPLICATE_LIB_OK=TRUE bash setup_mac.command. Otherwise delete the .venv folder and run this file again."
+fi
 [ -f frontend/dist/index.html ] || stop "the web page (frontend/dist) is missing. It is in cyberrag_mac_files.zip."
 
 printf '\n\033[32mSetup finished.\033[0m\n'
