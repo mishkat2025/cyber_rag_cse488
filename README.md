@@ -158,8 +158,3 @@ API documentation: http://127.0.0.1:8000/docs
 - **MITRE ATT&CK:** © 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.
 - **OWASP Cheat Sheet Series:** CC BY-SA 4.0.
 - **NIST publications:** works of the US government, public domain in the US.
-
-
-
-
--gbnuihjdfbglihsdzxrf
