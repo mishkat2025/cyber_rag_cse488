@@ -206,14 +206,14 @@ class FileCheckTests(unittest.TestCase):
 
     def test_index_from_other_vectors(self):
         with tempfile.TemporaryDirectory() as tmp:
-            info = self.copy_final(tmp) / "ivf256_flat_bge_B.json"
+            info = self.copy_final(tmp) / "ivf64_flat_bge_B.json"
             info.write_text(info.read_text().replace("79e29f45", "00000000"))
             self.refuse("built from other vectors", faiss_dir=Path(tmp))
 
     def test_two_indexes_swapped(self):
         with tempfile.TemporaryDirectory() as tmp:
             final = self.copy_final(tmp)
-            shutil.copy(cfg.FAISS_DIR / "final" / "ivf256_pq48_bge_B.faiss", final / "ivf256_flat_bge_B.faiss")
+            shutil.copy(cfg.FAISS_DIR / "final" / "ivf256_pq48_bge_B.faiss", final / "ivf64_flat_bge_B.faiss")
             self.refuse("does not match its settings file", faiss_dir=Path(tmp))
 
     def test_right_size_but_wrong_vectors(self):
@@ -224,10 +224,10 @@ class FileCheckTests(unittest.TestCase):
             flat.add(wrong)
             faiss.write_index(flat, str(Path(tmp) / "flat.faiss"))
             self.refuse("does not hold the vectors", flat=Path(tmp) / "flat.faiss")
-            hnsw = faiss.IndexHNSWFlat(384, 16, faiss.METRIC_INNER_PRODUCT)
+            hnsw = faiss.IndexHNSWFlat(384, 48, faiss.METRIC_INNER_PRODUCT)
             hnsw.add(wrong)
-            faiss.write_index(hnsw, str(self.copy_final(tmp) / "hnsw16_bge_B.faiss"))
-            self.refuse("hnsw16_bge_B.faiss does not hold the vectors", faiss_dir=Path(tmp))
+            faiss.write_index(hnsw, str(self.copy_final(tmp) / "hnsw48_bge_B.faiss"))
+            self.refuse("hnsw48_bge_B.faiss does not hold the vectors", faiss_dir=Path(tmp))
 
     def test_bm25_files_of_another_set_under_the_right_name(self):
         for swapped, words in ((("vocab.tokenizer.json",), "vocabulary files"),

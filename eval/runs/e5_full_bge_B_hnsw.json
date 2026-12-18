@@ -3,10 +3,10 @@
  "settings": {
   "retrieval": "hybrid + rerank",
   "set": "bge_B",
-  "index": "HNSW (hnsw16, efSearch 128)",
-  "faiss_index": "hnsw16_bge_B",
+  "index": "HNSW (hnsw48, efSearch 64)",
+  "faiss_index": "hnsw48_bge_B",
   "param": "efSearch",
-  "value": 128,
+  "value": 64,
   "n_candidates": 20,
   "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2"
  },
@@ -129,6 +129,7 @@
    "mitre:S0451:p2",
    "mitre:T1569.003",
    "mitre:T1543.004",
+   "mitre:T1543",
    "mitre:T1543.001",
    "mitre:S0274",
    "mitre:S0658:p4",
@@ -141,8 +142,7 @@
    "mitre:T1546.016",
    "mitre:T1543.003:p1",
    "mitre:T1218.004",
-   "nist:sp800-35:s0091",
-   "nist:sp800-195:s0013",
+   "mitre:C0005:p1",
    "mitre:S1185:p4"
   ],
   "mitre-07": [
@@ -164,8 +164,8 @@
    "nist:sp800-82r3:s0166",
    "nist:sp800-126r2:s0052",
    "nist:sp800-126r3:s0087",
-   "nist:sp800-86:s0151",
-   "nist:ir8060:s0129"
+   "nist:ir8060:s0129",
+   "mitre:S9031:p2"
   ],
   "mitre-08": [
    "mitre:S1042:p1",
@@ -176,9 +176,9 @@
    "mitre:S0119",
    "mitre:S0008",
    "nist:sp800-122:s0068",
-   "nist:fips204:s0080",
    "nist:ir7983:s0004",
    "owasp:npm-security:s0003",
+   "mitre:S1185:p4",
    "mitre:S0627",
    "owasp:xml-external-entity-prevention:s0023",
    "mitre:T1036:p1",
@@ -202,11 +202,11 @@
    "mitre:S0546",
    "mitre:S1161:p2",
    "mitre:S1035",
+   "mitre:T1083",
+   "mitre:T1701.004",
    "mitre:T1059.005:p1",
-   "mitre:G0094:p4",
    "nist:ir4545:s0043",
    "nist:ir7970:s0009",
-   "nist:sp800-195:s0048",
    "nist:ir8540:s0003",
    "nist:sp500-19:s0163",
    "nist:ir7970:s0002"
@@ -336,12 +336,12 @@
    "mitre:TA0003",
    "mitre:S0233",
    "mitre:G0027:p4",
+   "mitre:T1068:p2",
    "mitre:M1018:p2",
    "mitre:T1053.003",
    "mitre:T1078:p1",
    "mitre:T1053.005:p1",
-   "mitre:T1203:p1",
-   "nist:sp800-53b:s0045"
+   "mitre:T1203:p1"
   ],
   "mitre-16": [
    "mitre:T1098.002",
@@ -377,10 +377,10 @@
    "mitre:T1072",
    "mitre:T1119",
    "mitre:T1059.009",
+   "mitre:T1518.001",
    "mitre:T1021.008",
    "mitre:T1087.004",
    "mitre:T1671",
-   "mitre:T1567.002",
    "mitre:T1098.001:p2",
    "mitre:T1586.003",
    "mitre:T1633",
@@ -414,6 +414,7 @@
    "mitre:G0099:p1",
    "mitre:T1564.001:p2",
    "mitre:T1059:p2",
+   "mitre:S0665",
    "mitre:T1123",
    "mitre:T1555.003:p2",
    "mitre:G0027:p1",
@@ -427,7 +428,6 @@
    "mitre:T1125",
    "mitre:T1484.001",
    "owasp:logging-vocabulary:s0002",
-   "nist:sp800-82r3:s0168",
    "owasp:attack-surface-analysis:s0001",
    "nist:sp800-172:s0054"
   ],
@@ -658,6 +658,7 @@
    "nist:sp800-50r1:s0058",
    "nist:sp800-50r1:s0039",
    "owasp:zero-trust-architecture:s0013",
+   "nist:sp800-50r1:s0025",
    "nist:ir8420a:s0034",
    "nist:ir8420a:s0015",
    "nist:ir8420a:s0065",
@@ -668,7 +669,6 @@
    "nist:sp1288:s0010",
    "nist:sp500-19:s0058",
    "nist:ir8420a:s0027",
-   "nist:sp800-53r5:s0126",
    "nist:ir8420a:s0050",
    "nist:sp800-184:s0031",
    "owasp:legacy-application-management:s0007"
@@ -741,6 +741,7 @@
   ],
   "nist-14": [
    "nist:fips199:s0009",
+   "nist:sp800-35:s0069",
    "nist:sp800-100:s0133",
    "nist:ir4774:s0006",
    "nist:ir5247:s0139",
@@ -758,8 +759,7 @@
    "nist:sp800-53r5:s0598",
    "nist:sp1800-11:s0061",
    "nist:ir4976:s0043",
-   "nist:ir8040:s0051",
-   "nist:ir5247:s0042"
+   "nist:ir8040:s0051"
   ],
   "nist-15": [
    "nist:sp800-88r2:s0016",

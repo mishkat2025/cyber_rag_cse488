@@ -49,7 +49,7 @@
     "bge_B",
     "minilm_A"
   ],
-  "default_set": "bge_A",
+  "default_set": "bge_B",
   "dedup": {
     "engine": "datasketch",
     "minhash_perm": 128,
@@ -96,8 +96,6 @@
       64,
       128,
       256
-    ],
-    "recall_target": 0.95,
-    "latency_p95_ms": 50
+    ]
   }
 }

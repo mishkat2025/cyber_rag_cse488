@@ -1,12 +1,11 @@
 index,family,factory / parameters,ntotal,train s,add s,build s,file MB,memory MB,bytes / vector (file),bytes / vector (memory)
-flat,Flat (exact),IndexFlatIP,75656,0.0,0.06,0.06,116.2,116.3,1536,1538
-ivf64_flat,IVF-Flat,"IVF64,Flat",75656,0.09,0.04,0.13,116.9,117.1,1545,1548
-ivf256_flat,IVF-Flat,"IVF256,Flat",75656,0.44,0.04,0.48,117.2,117.3,1549,1550
-ivf1024_flat,IVF-Flat,"IVF1024,Flat",75656,0.95,0.1,1.05,118.4,118.6,1565,1567
-ivf256_pq48,IVF+PQ,"IVF256,PQ48x8",75656,15.89,0.43,16.32,5.0,5.2,66,69
-ivf256_pq96,IVF+PQ,"IVF256,PQ96x8",75656,30.23,0.86,31.09,8.7,8.8,114,116
-ivf256_pq48_rflat,IVF+PQ+refine,"IVF256,PQ48x8,RFlat",75656,15.5,0.46,15.96,121.2,121.5,1602,1605
-hnsw8,HNSW,"HNSW8,Flat efConstruction=200",75656,0.0,3.95,3.95,122.3,122.5,1617,1620
-hnsw16,HNSW,"HNSW16,Flat efConstruction=200",75656,0.0,5.46,5.46,127.1,127.3,1680,1683
-hnsw32,HNSW,"HNSW32,Flat efConstruction=200",75656,0.0,6.71,6.71,136.8,137.0,1808,1811
-hnsw48,HNSW,"HNSW48,Flat efConstruction=200",75656,0.0,7.15,7.15,146.5,146.7,1936,1939
+flat,Flat (exact),IndexFlatIP,38836,0.0,0.01,0.01,59.7,59.8,1536,1539
+ivf64_flat,IVF-Flat,"IVF64,Flat",38836,0.07,0.01,0.08,60.1,60.2,1547,1550
+ivf256_flat,IVF-Flat,"IVF256,Flat",38836,0.15,0.02,0.17,60.4,60.4,1554,1555
+ivf256_pq48,IVF+PQ,"IVF256,PQ48x8",38836,12.59,0.17,12.76,3.0,3.2,76,82
+ivf256_pq96,IVF+PQ,"IVF256,PQ96x8",38836,24.2,0.34,24.54,4.8,5.0,124,128
+ivf256_pq48_rflat,IVF+PQ+refine,"IVF256,PQ48x8,RFlat",38836,12.26,0.19,12.45,62.6,62.9,1612,1620
+hnsw8,HNSW,"HNSW8,Flat efConstruction=200",38836,0.0,0.98,0.98,62.8,63.0,1617,1621
+hnsw16,HNSW,"HNSW16,Flat efConstruction=200",38836,0.0,1.41,1.41,65.3,65.5,1680,1686
+hnsw32,HNSW,"HNSW32,Flat efConstruction=200",38836,0.0,1.56,1.56,70.2,70.5,1808,1814
+hnsw48,HNSW,"HNSW48,Flat efConstruction=200",38836,0.0,1.53,1.53,75.2,75.4,1936,1942

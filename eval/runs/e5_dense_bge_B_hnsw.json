@@ -3,10 +3,10 @@
  "settings": {
   "retrieval": "dense",
   "set": "bge_B",
-  "index": "HNSW (hnsw16, efSearch 128)",
-  "faiss_index": "hnsw16_bge_B",
+  "index": "HNSW (hnsw48, efSearch 64)",
+  "faiss_index": "hnsw48_bge_B",
   "param": "efSearch",
-  "value": 128,
+  "value": 64,
   "n_candidates": 20,
   "reranker": null
  },
@@ -96,10 +96,10 @@
    "nist:sp800-82r3:s0021",
    "nist:sp800-53r5:s0077",
    "mitre:S0495:p2",
-   "nist:ir7617:s0008",
    "nist:sp800-53r5:s0643",
+   "nist:fips199:s0010",
    "mitre:TA0037",
-   "nist:sp800-12r1:s0132"
+   "nist:sp500-9:s0040"
   ],
   "mitre-05": [
    "mitre:T1587.004",
@@ -134,16 +134,16 @@
    "mitre:T1546.016",
    "nist:sp800-160v1r1:s0192",
    "mitre:T1569.002",
-   "nist:sp800-195:s0013",
-   "nist:sp800-35:s0091",
    "mitre:C0005:p1",
-   "nist:sp800-53r5:s0531",
    "mitre:T1543",
-   "nist:sp800-53r5:s0508",
    "nist:sp1800-6:s0031",
    "nist:sp800-172:s0051",
    "mitre:T1218.011:p1",
-   "nist:sp800-147:s0006"
+   "nist:sp800-172:s0067",
+   "mitre:T1546.009",
+   "nist:sp800-160v1r1:s0041",
+   "mitre:T1546.010",
+   "mitre:S1048"
   ],
   "mitre-07": [
    "mitre:T1595.003",
@@ -153,9 +153,9 @@
    "nist:sp800-115:s0050",
    "mitre:T1596.005",
    "mitre:T1595.002",
-   "nist:sp800-86:s0151",
    "mitre:S0057",
    "nist:sp800-115:s0048",
+   "mitre:S9031:p2",
    "nist:sp800-126r3:s0087",
    "nist:sp800-126r2:s0052",
    "nist:ir8060:s0129",
@@ -165,7 +165,7 @@
    "nist:sp800-115:s0046",
    "nist:ir8477:s0011",
    "nist:sp800-82r3:s0166",
-   "nist:sp800-126r1:s0049"
+   "nist:sp800-115:s0033"
   ],
   "mitre-08": [
    "mitre:S1042:p1",
@@ -173,21 +173,21 @@
    "mitre:S1049",
    "mitre:S0119",
    "mitre:S0120",
-   "nist:fips204:s0080",
    "mitre:S0008",
+   "mitre:S1185:p4",
    "mitre:S0627",
    "mitre:T1036:p1",
    "mitre:T1660:p2",
    "mitre:G0087:p4",
-   "nist:ir8540:s0011",
-   "nist:ir8060:s0092",
    "mitre:S0465",
    "mitre:S0468:p2",
-   "nist:fips203:s0072",
    "mitre:T1059.005:p2",
    "mitre:T1083",
-   "nist:ir8060:s0048",
-   "nist:fips205:s0058"
+   "mitre:T1027.002",
+   "mitre:T1059.001:p2",
+   "mitre:G0094:p5",
+   "mitre:T1560.001",
+   "mitre:G0094:p9"
   ],
   "mitre-09": [
    "mitre:S0663:p1",
@@ -200,7 +200,6 @@
    "mitre:S1161:p2",
    "mitre:S1035",
    "mitre:S0202",
-   "mitre:G0094:p4",
    "mitre:T1083",
    "mitre:T1059.003",
    "nist:ir5283:s0002",
@@ -209,7 +208,8 @@
    "mitre:T1057",
    "mitre:T1059.005:p1",
    "mitre:S0125:p1",
-   "nist:sp800-82r3:s0183"
+   "nist:sp800-82r3:s0183",
+   "mitre:T1701.004"
   ],
   "mitre-10": [
    "mitre:S1063:p1",
@@ -225,13 +225,13 @@
    "nist:sp800-115:s0053",
    "nist:ir8427:s0002",
    "mitre:T1110.002",
-   "nist:ir4545:s0059",
    "nist:sp800-176:s0064",
    "nist:ir7896:s0019",
-   "nist:sp500-137:s0013",
    "nist:ir1291:s0006",
    "nist:sp800-86:s0191",
-   "nist:ir7536:s0027"
+   "nist:ir7536:s0027",
+   "nist:ir7896:s0024",
+   "nist:cswp45:s0009"
   ],
   "mitre-11": [
    "mitre:G1001:p1",
@@ -245,14 +245,14 @@
    "mitre:G0073:p1",
    "mitre:G0044",
    "mitre:S1249",
+   "nist:ir8074v2:s0038",
    "nist:sp800-82r3:s0209",
    "mitre:G0076",
+   "owasp:ai-powered-advertising-systems-security:s0003",
    "mitre:C0038:p1",
-   "nist:sp800-195:s0255",
    "mitre:S1021",
    "mitre:G0139:p3",
    "mitre:G0025",
-   "nist:sp800-195:s0175",
    "nist:ir7622:s0105"
   ],
   "mitre-12": [
@@ -313,22 +313,20 @@
    "mitre:C0045",
    "mitre:T1124",
    "mitre:C0005:p1",
-   "nist:sp800-88r2:s0058",
    "mitre:C0021:p1",
    "mitre:T1059.001:p1",
    "mitre:C0040:p1",
    "mitre:C0030:p1",
    "mitre:C0018:p2",
-   "mitre:G0093:p1"
+   "mitre:G0093:p1",
+   "mitre:C0017:p2"
   ],
   "mitre-15": [
    "mitre:T1078:p1",
    "mitre:T1055:p2",
-   "mitre:T1053.002",
    "mitre:G0027:p3",
    "mitre:T1203:p1",
    "mitre:T1557.001:p2",
-   "nist:sp800-53b:s0045",
    "mitre:G0027:p4",
    "mitre:G0027:p2",
    "mitre:T1098",
@@ -341,7 +339,9 @@
    "mitre:T1055:p1",
    "mitre:T1020",
    "mitre:G0062",
-   "mitre:G0028"
+   "mitre:G0028",
+   "mitre:T1059:p1",
+   "mitre:T1047:p2"
   ],
   "mitre-16": [
    "mitre:T1098.002",
@@ -384,8 +384,8 @@
    "mitre:T1654",
    "mitre:T1218.011:p2",
    "mitre:M1049:p1",
-   "mitre:T1526",
-   "mitre:T1567.002"
+   "mitre:T1518.001",
+   "mitre:T1526"
   ],
   "mitre-18": [
    "mitre:T1496.004",
@@ -410,7 +410,6 @@
    "mitre:T1078.004:p1"
   ],
   "mitre-19": [
-   "mitre:S0434",
    "mitre:G0028",
    "mitre:G0027:p1",
    "mitre:G1004:p1",
@@ -420,7 +419,6 @@
    "mitre:T1484.001",
    "nist:sp800-172:s0054",
    "mitre:S1245:p1",
-   "nist:sp800-82r3:s0168",
    "mitre:S0665",
    "mitre:G0027:p3",
    "mitre:G0022:p1",
@@ -429,7 +427,9 @@
    "mitre:G0043",
    "nist:sp500-42:s0006",
    "mitre:T1518.001",
-   "mitre:G0026"
+   "mitre:G0026",
+   "mitre:G0027:p4",
+   "mitre:S0520:p1"
   ],
   "mitre-20": [
    "mitre:T1136.002",
@@ -538,8 +538,8 @@
    "nist:sp1800-11:s0064",
    "nist:sp800-53ar5:s0267",
    "owasp:nosql-security:s0008",
-   "nist:sp800-114r1:s0031",
-   "owasp:django-rest-framework:s0014"
+   "mitre:DC0010:p2",
+   "nist:sp800-114r1:s0031"
   ],
   "nist-05": [
    "nist:sp800-152:s0129",
@@ -558,10 +558,10 @@
    "nist:sp800-45ver2:s0132",
    "nist:ir4749:s0035",
    "nist:sp800-53r5:s0180",
-   "nist:sp1288:s0027",
    "nist:sp800-84:s0064",
    "nist:sp800-84:s0067",
-   "nist:sp800-115:s0089"
+   "nist:sp800-115:s0089",
+   "nist:sp1299:s0008"
   ],
   "nist-06": [
    "nist:sp800-86:s0083",
@@ -580,7 +580,7 @@
    "nist:sp800-122:s0056",
    "nist:sp800-86:s0076",
    "nist:sp1299:s0007",
-   "nist:ir7983:s0140",
+   "nist:cswp23:s0048",
    "nist:sp1800-11:s0136",
    "nist:sp800-86:s0096",
    "nist:sp1800-29:s0026"
@@ -669,9 +669,9 @@
    "nist:ir8420a:s0068",
    "nist:ir6985:s0013",
    "nist:sp800-114r1:s0031",
-   "nist:ir7983:s0066",
    "nist:sp500-19:s0041",
-   "nist:ir8420a:s0061"
+   "nist:ir8420a:s0061",
+   "nist:sp800-50r1:s0025"
   ],
   "nist-11": [
    "nist:sp800-115:s0096",
@@ -748,7 +748,7 @@
    "nist:ir4774:s0006",
    "nist:sp500-19:s0077",
    "nist:sp800-37r2:s0237",
-   "nist:ir5247:s0042",
+   "nist:sp800-35:s0069",
    "nist:sp1800-11:s0061",
    "nist:sp800-53r5:s0503",
    "nist:ir4734:s0031",
@@ -758,8 +758,8 @@
    "nist:ir5247:s0138",
    "nist:sp500-19:s0130",
    "nist:sp800-115:s0096",
-   "nist:sp800-53ar5:s0857",
-   "nist:sp800-53r5:s0152"
+   "owasp:microservices-based-security-arch-doc:s0013",
+   "nist:sp800-53ar5:s0857"
   ],
   "nist-15": [
    "nist:sp800-88r2:s0016",
@@ -910,10 +910,10 @@
    "mitre:S9008:p3",
    "nist:sp800-63b-4:s0085",
    "nist:ir7983:s0120",
-   "owasp:mobile-application-security:s0015",
    "owasp:ruby-on-rails:s0017",
    "nist:sp800-170:s0063",
-   "mitre:G0064:p2"
+   "mitre:G0064:p2",
+   "mitre:T1555.003:p1"
   ],
   "owasp-02": [
    "owasp:sql-injection-prevention:s0008",
@@ -1044,8 +1044,8 @@
    "nist:ir7864:s0018",
    "owasp:xss-filter-evasion:s0006",
    "nist:sp1800-6:s0187",
-   "nist:ir7313:s0035",
-   "owasp:server-side-request-forgery-prevention:s0015"
+   "owasp:server-side-request-forgery-prevention:s0015",
+   "owasp:server-side-request-forgery-prevention:s0006"
   ],
   "owasp-08": [
    "owasp:laravel:s0013",
@@ -1065,9 +1065,9 @@
    "owasp:choosing-and-using-security-questions:s0011",
    "owasp:browser-extension-vulnerabilities:s0009",
    "owasp:file-upload:s0007",
-   "nist:sp800-92:s0066",
    "nist:sp800-209:s0104",
-   "mitre:T1027.015"
+   "mitre:T1027.015",
+   "owasp:file-upload:s0002"
   ],
   "owasp-09": [
    "owasp:secrets-management:s0005",

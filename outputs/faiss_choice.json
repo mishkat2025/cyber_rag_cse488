@@ -1,42 +1,50 @@
 {
   "choice_per_family": {
     "IVF-Flat": {
-      "index": "ivf1024_flat",
+      "index": "ivf64_flat",
       "param": "nprobe",
-      "value": 128,
+      "value": 16,
       "k_factor": null,
-      "recall@40": 0.9629,
-      "p95 ms": 0.6658
+      "recall@40": 0.9633,
+      "mean ms": 0.3314,
+      "reason": "finds nearly all of exact search's results in a fraction of its time; nprobe 64 finds 100% but is as slow as exact search"
     },
     "IVF+PQ": {
       "index": null,
-      "best recall@40": 0.8
+      "best recall@40": 0.8092,
+      "reason": "not offered in the app: shown as the low-memory end of the trade-off"
     },
     "IVF+PQ+refine": {
-      "index": null,
-      "best recall@40": 0.9
+      "index": "ivf256_pq48_rflat",
+      "param": "nprobe",
+      "value": 64,
+      "k_factor": 4,
+      "recall@40": 0.9133,
+      "mean ms": 0.3754,
+      "reason": "the app's IVF+PQ option (exact re-scoring of 4\u00d7 the candidates): its highest recall, still well under exact search's time; plain PQ never gets close"
     },
     "HNSW": {
-      "index": "hnsw16",
+      "index": "hnsw48",
       "param": "efSearch",
-      "value": 128,
+      "value": 64,
       "k_factor": null,
-      "recall@40": 0.9704,
-      "p95 ms": 0.4374
+      "recall@40": 0.9529,
+      "mean ms": 0.1444,
+      "reason": "finds nearly all of exact search's results in about a tenth of its time; efSearch 128 adds a few points of recall for almost twice the time"
     }
   },
   "app_default": {
     "family": "HNSW",
-    "index": "hnsw16",
+    "index": "hnsw48",
     "param": "efSearch",
-    "value": 128,
+    "value": 64,
     "k_factor": null,
-    "recall@40": 0.9704,
-    "p95 ms": 0.4374
+    "recall@40": 0.9529,
+    "mean ms": 0.1444,
+    "reason": "the fastest of the three chosen settings, with nearly the recall of IVF-Flat"
   },
   "latency_machine": "Windows-AMD64",
-  "recall_target": 0.95,
-  "latency_p95_ms": 50,
+  "flat mean ms": 1.4769,
   "n_questions": 60,
   "queries_sig": "f7751d8f449c0507"
 }

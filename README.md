@@ -90,7 +90,7 @@ These lines are optional, in the same file:
 | `LLM_PROVIDER=lmstudio` | Default provider: `lmstudio`, `gemini`, `groq` or `openrouter` |
 | `LLM_MODEL=qwen3.5-4b` | Default model of that provider |
 | `LMSTUDIO_BASE_URL=http://127.0.0.1:1234/v1` | Address of LM Studio |
-| `CYBER_RAG_SET=bge_B` | Passage set: `bge_B` (400-token pieces) or `bge_A` (200) |
+| `CYBER_RAG_SET=bge_B` | Passage set. Only `bge_B` (400-token pieces) has app indexes; `bge_A` was dropped in the evaluation |
 | `CYBER_RAG_DEVICE=cpu` | Force a device. Left out: CUDA, then Apple MPS, then CPU |
 
 All other settings are in `backend/config.py`. The prompts are in `backend/prompts.py`.

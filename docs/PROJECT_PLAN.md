@@ -597,7 +597,7 @@ For each index and parameter setting:
 | Metric | How |
 |---|---|
 | **Recall@10 and Recall@40 vs Flat** | For each labelled evaluation question, the fraction of the Flat top-k that the index also returns. k = 40 is the smallest number of children the backend fetches |
-| **Query latency** | Mean and p95 time per single query at k = 40 on **one CPU thread** (FAISS threads and BLAS both limited to 1), after a warm-up. Timing queries are the stored vectors of 1,000 randomly chosen children (fixed seed), kept in memory only. 3 passes over all 1,000 give 3,000 timings per setting (`time.perf_counter_ns`); batch throughput is all 1,000 in one call, best of 3. Results per machine in `outputs/faiss_latency.csv` |
+| **Query latency** | Mean time per single query at k = 40 on **one CPU thread** (FAISS threads and BLAS both limited to 1), after a warm-up. Timing queries are the stored vectors of 1,000 randomly chosen children (fixed seed), kept in memory only. 3 passes over all 1,000 give 3,000 timings per setting (`time.perf_counter_ns`); batch throughput is all 1,000 in one call, best of 3. Results per machine in `outputs/faiss_latency.csv` |
 | **Index size / memory** | File size on disk and memory used after loading |
 | **Build time** | Training + adding vectors |
 
@@ -607,17 +607,15 @@ For each index and parameter setting:
 
 **Padding:** FAISS pads short result lists with label -1 (IVF with a low `nprobe`, and selective filters, both produce them). These are dropped before recall is computed or any row is looked up.
 
-**Outputs (built):** the study indexes in `index/faiss/study/*.faiss` with `build_info.json`; `outputs/faiss_build.csv` (train, add and build time, file size and memory per index); `outputs/faiss_latency.csv` and `faiss_latency.json` (mean, p95 and batch throughput per search setting, one block per machine); `outputs/fig_faiss_latency.png` (p95 against nprobe / efSearch per family, with Flat and the 50 ms limit) and `outputs/fig_faiss_size.png` (memory per index). **Added once the labelled questions exist:** a recall table and a recall-vs-latency plot per family.
+**Outputs (built):** the study indexes in `index/faiss/study/*.faiss` with `build_info.json`; `outputs/faiss_build.csv` (train, add and build time, file size and memory per index); `outputs/faiss_latency.csv` and `faiss_latency.json` (mean time and batch throughput per search setting, one block per machine); `outputs/fig_faiss_latency.png` (mean time against nprobe / efSearch per family, with Flat as reference) and `outputs/fig_faiss_size.png` (memory per index). **Added once the labelled questions exist:** a recall table and a recall-vs-latency plot per family.
 
 ### 12.4 Final index choice (written in the report)
 
-**Latency requirement:** the FAISS search must take under **50 ms at p95** for a single query on one CPU thread of the demo Mac, so that search stays a small part of a response dominated by the re-ranker and the LLM call.
+**How the setting of each family is chosen:** from the recall–time table (Recall@10, Recall@40 against Flat and **mean** search time on one CPU thread, notebook 02 Cell 13), without a fixed threshold: for each type we keep a combination that finds nearly all results of exact search in a fraction of its time, and fits the Mac's memory comfortably. For example, IVF-Flat with all 64 clusters searched finds 100% of Flat's results but is as slow as Flat; with 16 clusters it finds 96% in under a quarter of the time. The chosen settings are written in the notebook as named constants with a one-line reason: IVF-Flat `ivf64_flat` with nprobe 16, HNSW `hnsw48` with efSearch 64, and IVF+PQ **with exact re-scoring** `ivf256_pq48` with nprobe 64 and `k_factor` 4 (the app's IVF+PQ option, the same as the RFlat variant, §13.1 step 4). Plain IVF+PQ, without re-scoring, is shown as the low-memory end of the trade-off and not offered in the app.
 
-**Selection rule among the approximate indexes:** the fastest configuration with **Recall@40 ≥ 0.95** against Flat that meets the latency requirement and fits the Mac's memory comfortably. Plain IVF+PQ is expected to miss the 0.95 rule without re-scoring; the report shows it as the low-memory end of the trade-off. The app's IVF+PQ option is IVF+PQ **with exact re-scoring** (the same as the RFlat variant with `k_factor` 4, §13.1 step 4), and that is the IVF+PQ configuration judged against the 0.95 rule.
+**Final choice:** the fastest of the three chosen settings (HNSW `hnsw48`, efSearch 64) is the app's default index for unfiltered search. Flat stays in use for filtered queries and ground truth. At this size Flat is also fast, so on dataset size alone Flat would be enough. We still set an approximate index as the default so the app demonstrates the studied trade-off, and the report says so.
 
-**Final choice:** the configuration that wins this rule is the app's default index for unfiltered search. Flat stays in use for filtered queries and ground truth. At this size Flat also meets the latency requirement, so on dataset size alone Flat would be enough. We still set the best approximate index as the default so the app demonstrates the studied trade-off, and the report says so. If no approximate configuration reaches Recall@40 ≥ 0.95, Flat is the default.
-
-**The honest conclusion to state:** at 75,656 vectors, exact Flat search is already fast: 3.5 ms mean and 4.0 ms p95 per query on one CPU thread of the build PC (k = 40, `outputs/faiss_latency.csv`; the Mac is timed when the notebook runs there). The approximate indexes take 0.04–3.7 ms p95. That is far inside an interactive budget next to the re-ranker and the LLM call. So the index study is about **measuring the trade-off** between recall, speed, memory and build time, not about fixing a speed problem. An approximate index is a choice about **scaling** (what happens at 3 million or 30 million vectors), and PQ is a choice about **memory**. The report gives the measured numbers and says which index we would pick at each scale, and why.
+**The honest conclusion to state:** at 38,836 vectors (bge, setting B), exact Flat search is already fast: 1.5 ms mean per query on one CPU thread of the build PC (k = 40, `outputs/faiss_latency.csv`; the Mac is timed when the notebook runs there). The approximate indexes take 0.02–1.5 ms mean. That is far inside an interactive budget next to the re-ranker and the LLM call. So the index study is about **measuring the trade-off** between recall, speed, memory and build time, not about fixing a speed problem. An approximate index is a choice about **scaling** (what happens at 3 million or 30 million vectors), and PQ is a choice about **memory**. The report gives the measured numbers and says which index we would pick at each scale, and why.
 
 **What the web app offers:** Flat, IVF-Flat, IVF+PQ and HNSW all stay available in the settings panel, so the trade-off can be shown live.
 
@@ -1056,7 +1054,7 @@ The guide requires each member's contribution in the final report. Assign an own
 | Demo Mac's macOS version | Decides the `faiss-cpu` pin | Open (check in week 1) |
 | Final embedding model for the app | bge-small-en-v1.5 vs all-MiniLM-L12-v2 | Decided by experiment E2 |
 | Final chunk setting | A (200/30) vs B (400/60) | Decided by experiment E1 |
-| Final default index | IVF-Flat / IVF+PQ with re-scoring / HNSW; Flat if none reaches Recall@40 ≥ 0.95 | Decided by §12.4 |
+| Final default index | IVF-Flat / IVF+PQ with re-scoring / HNSW, chosen from the recall–time table | Decided by §12.4: HNSW (`hnsw48`, efSearch 64) |
 | Cross-encoder model | ms-marco-MiniLM-L-6-v2 (fast) vs bge-reranker-base (stronger) | Default ms-marco |
 | Index families | IVF-Flat vs IVF+PQ vs HNSW, against the exact Flat baseline | **Decided** |
 | NIST collection | The 254 PDFs are the complete repository; 253 are parsed (Spanish SP 800-207 excluded) and 251 remain after deduplication | **Resolved** |

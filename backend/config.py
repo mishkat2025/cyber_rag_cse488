@@ -44,16 +44,16 @@ class IndexChoice:
     k_factor: int = 1    # fetch this many times more children, then re-score exactly
 
 
+# Only bge_B: setting A was dropped in step 1 (notebook 02, Cell 10). Names and values must match
+# outputs/faiss_choice.json and the E5 runs (eval/runs/e5_*_bge_B_*.json) after the index study on bge_B.
 INDEX_CHOICES = {
-    "bge_B": {"ivf":   IndexChoice("final", "ivf256_flat", "nprobe", 32),
+    "bge_B": {"ivf":   IndexChoice("final", "ivf64_flat", "nprobe", 16),
               "ivfpq": IndexChoice("final", "ivf256_pq48", "nprobe", 64, k_factor=4),
-              "hnsw":  IndexChoice("final", "hnsw16", "efSearch", 128)},
-    "bge_A": {"ivf":   IndexChoice("study", "ivf1024_flat", "nprobe", 128),
-              "ivfpq": IndexChoice("study", "ivf256_pq48", "nprobe", 64, k_factor=4),
-              "hnsw":  IndexChoice("study", "hnsw16", "efSearch", 128)},
+              "hnsw":  IndexChoice("final", "hnsw48", "efSearch", 64)},
 }
 INDEX_TYPES = ("flat", "ivf", "ivfpq", "hnsw")
-DEFAULT_INDEX = "hnsw"   # the winner of the plan §12.4 rule (outputs/faiss_choice.json → app_default)
+DEFAULT_INDEX = "hnsw"   # the app default chosen in notebook 02, Cell 13: the fastest of the three chosen
+                         # settings (outputs/faiss_choice.json → app_default)
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,6 @@
 {
  "Windows-AMD64": {
-  "embeddings_sha256": "6f9c3eddd14c89ec895da34b1ffac1bdcc796cf5127e7b9038d4a8067ad06c81",
+  "embeddings_sha256": "79e29f45492f60a568916a0566073b0fdc6bcf75738d3193d5a7423ac46351fe",
   "faiss_version": "1.16.1",
   "k": 40,
   "n_queries": 1000,
@@ -23,14 +23,6 @@
    "ivf256_flat:nprobe=16:None",
    "ivf256_flat:nprobe=32:None",
    "ivf256_flat:nprobe=64:None",
-   "ivf1024_flat:nprobe=1:None",
-   "ivf1024_flat:nprobe=2:None",
-   "ivf1024_flat:nprobe=4:None",
-   "ivf1024_flat:nprobe=8:None",
-   "ivf1024_flat:nprobe=16:None",
-   "ivf1024_flat:nprobe=32:None",
-   "ivf1024_flat:nprobe=64:None",
-   "ivf1024_flat:nprobe=128:None",
    "ivf256_pq48:nprobe=1:None",
    "ivf256_pq48:nprobe=2:None",
    "ivf256_pq48:nprobe=4:None",

@@ -85,7 +85,7 @@ class AskTests(ApiCase):
         check = self.ask(index_type="ivf", nprobe=1, index_check=True)["index_check"]
         self.assertEqual(check["of"], 40)
         self.assertLess(check["overlap"], 40)
-        self.assertEqual(self.ask(index_type="ivf", nprobe=256, index_check=True)["index_check"]["overlap"], 40)
+        self.assertEqual(self.ask(index_type="ivf", nprobe=64, index_check=True)["index_check"]["overlap"], 40)
 
     def test_refusal(self):
         out = self.ask(FakeLLM(REFUSAL))
@@ -100,7 +100,7 @@ class AskTests(ApiCase):
     def test_bad_input_is_explained(self):
         for body, words in (({"question": "   "}, "question"), ({"k": 0}, "k:"), ({"k": 11}, "k:"),
                             ({"index_type": "lsh"}, "index_type"), ({"nprob": 4}, "nprob"),
-                            ({"index_type": "ivf", "nprobe": 999}, "at most 256"), ({"sources": ["NVD"]}, "Unknown source"),
+                            ({"index_type": "ivf", "nprobe": 999}, "at most 64"), ({"sources": ["NVD"]}, "Unknown source"),
                             ({"question": "x" * 2001}, "question")):
             with self.subTest(body):
                 error = self.ask(status=422, **body)["error"]
