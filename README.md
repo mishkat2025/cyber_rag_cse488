@@ -45,30 +45,22 @@ The page opens at http://127.0.0.1:8000. Press Ctrl+C in the window to stop.
 
 ## Mac (Apple Silicon)
 
-You need macOS 15 or newer (for `faiss-cpu` 1.16.1), Python 3.11 and LM Studio.
+You need macOS 15 or newer (for `faiss-cpu` 1.16.1). Python is installed by the setup itself.
 
 **First time**
 
-1. Copy the project folder from the PC, but **not** `.venv` or `frontend/node_modules`: those two only work on the computer
-   that made them. The app needs `backend`, `frontend`, `data/processed`, `index`, `models`, `requirements.txt` and `run.sh`.
-   The tests also need `eval` and `notebooks`.
-2. In the project folder, create the Python environment:
-
-   ```bash
-   python3.11 -m venv .venv
-   .venv/bin/python -m pip install torch==2.14.1
-   .venv/bin/python -m pip install -r backend/requirements.txt
-   ```
-3. In LM Studio, download `google/gemma-4-e4b` and `qwen3.5-4b` (it may be listed as `qwen/qwen3.5-4b`).
+1. Get the code: `git clone https://github.com/mishkat2025/cyber_rag_cse488.git`
+2. Put `cyberrag_mac_files.zip` (the data, indexes, models and built page; 449 MB, made on the build PC) into the
+   project folder or into Downloads. Copy `.env` (the API keys) into the project folder by hand, never through Git.
+3. Double-click **`setup_mac.command`**. It installs Python 3.11 and every package into `.venv` (about 1 GB, no admin
+   password), unpacks the zip and checks the files. If macOS refuses to open it, right-click it and choose Open, or run
+   `bash setup_mac.command` in Terminal.
+4. In LM Studio, download `google/gemma-4-e4b` and `qwen3.5-4b` (it may be listed as `qwen/qwen3.5-4b`).
 
 **Every time**
 
 1. In LM Studio, open the Developer tab and start the server.
-2. Start the app:
-
-   ```bash
-   bash run.sh
-   ```
+2. Double-click **`start_mac.command`** (or run `bash run.sh`). The page opens at http://127.0.0.1:8000.
 
 The app uses the Apple GPU by itself. If it stops with "OMP: Error #15", start it with
 `KMP_DUPLICATE_LIB_OK=TRUE bash run.sh`.

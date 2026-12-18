@@ -50,3 +50,6 @@ desktop.ini
 # ---- Local leftovers ----
 /CProgram*
 /docs/PROJECT_PLAN_before_*
+
+# ---- The data bundle for the Mac (made by hand, too large for Git) ----
+cyberrag_mac_files.zip
