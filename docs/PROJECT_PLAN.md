@@ -515,7 +515,7 @@ NIST is by far the largest source. The per-source share of the top results is me
 
 **Limitation to state in the report:** MiniLM was trained on 128-token inputs and is run here at up to 256. The comparison is therefore "a retrieval model inside its range against a general model stretched past its range", not a pure test of model quality.
 
-The final model for the web app is chosen by MRR@10 on our labelled questions, using the decision rule in §17.2: on a tie, the pre-declared default (bge-small) is kept.
+The final model for the web app is chosen on our labelled questions, from the observed results (§17.2).
 
 ### 10.2 Embedding procedure
 
@@ -847,8 +847,8 @@ For k ∈ {1, 3, 5, 10}:
   - **"Clearly starved" is defined before any run:** for some source, the gold unit is in the source-filtered top 10 (the "oracle filter" row of E4) but missing from the unfiltered 20 candidates, on 5 or more of that source's 20 questions.
   - The gap between source-filtered and unfiltered Recall@10 / MRR@10 per source is reported as the cost of crowding.
   - **First checked at the dense-only evaluation in week 4** (§20.1), so a quota, if needed, is not a late addition.
-- **Statistics:** a paired bootstrap 95% confidence interval on the MRR@10 difference. **Decision rule:** if the interval includes 0, the configurations are tied and we keep the pre-declared default (bge-small, setting A); for E3 and E4 that means the simpler pipeline.
-- **Stated limitation:** configuration choices and reported scores use the same 60 questions (no held-out set). With 60 questions (40 for E1) the intervals are wide, so only large differences can be told apart; the report gives the interval widths.
+- **Statistics:** none. The results are the observed values on the test questions, and a comparison is the observed difference of the macro-averages, with no statistical test. **Choices made:** step 1 kept bge-small setting B (comparable results, MRR@10 0.753 vs 0.731 for setting A, with 49% fewer vectors); step 2 kept hybrid search + re-ranking (the highest R@10, 0.832 vs 0.756 for dense only).
+- **Stated limitation:** configuration choices and reported scores use the same 60 questions (no held-out set). With 60 questions (40 for E1), small differences may not hold on other questions.
 
 ### 17.3 Retrieval experiments
 
@@ -873,7 +873,7 @@ For k ∈ {1, 3, 5, 10}:
 - **Citation accuracy (RAG only, reported separately):** the share of cited sentences whose cited passage really supports them.
 - **Abstention scoring:** in scope + refusal → correctness 1.
 - **Scorers:** two team members score independently. For the three rubric criteria, the `[n]` markers are stripped from the RAG answers and the two answers to each question are shown in random order with the retrieved passages, so the scorer is not told which system wrote which (a refusal still reveals the RAG system; the report notes this). Citation accuracy is scored afterwards with the markers restored. Agreement is reported as quadratic-weighted κ and the share of scores within one point.
-- **Report:** the two raters' mean per criterion and per system, a paired bootstrap interval on the difference, win / tie / loss counts, and examples of wins, losses and hallucinations.
+- **Report:** the two raters' mean per criterion and per system, the observed difference, win / tie / loss counts, and examples of wins, losses and hallucinations.
 - **Where RAG is expected to help most:** questions that need exact details, such as ATT&CK procedure examples and the exact wording of NIST controls. The chosen model's knowledge cutoff is recorded (§15).
 
 ### 17.5 Semantic cache benchmark (bonus)

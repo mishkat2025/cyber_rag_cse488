@@ -1,4 +1,4 @@
 set,vectors,file MB,top-10 same as NumPy,finds itself first,"search ms (mean, 1 thread)"
-bge_A,75656,116.2,100%,100%,2.86
-bge_B,38836,59.7,100%,100%,1.31
-minilm_A,78714,120.9,100%,100%,5.2
+bge_A,75656,116.2,100%,100%,2.78
+bge_B,38836,59.7,100%,100%,1.47
+minilm_A,78714,120.9,100%,100%,3.95
