@@ -6,22 +6,17 @@
       "value": 16,
       "k_factor": null,
       "recall@40": 0.9633,
-      "mean ms": 0.3314,
+      "mean ms": 0.3347,
       "reason": "finds nearly all of exact search's results in a fraction of its time; nprobe 64 finds 100% but is as slow as exact search"
     },
     "IVF+PQ": {
-      "index": null,
-      "best recall@40": 0.8092,
-      "reason": "not offered in the app: shown as the low-memory end of the trade-off"
-    },
-    "IVF+PQ+refine": {
-      "index": "ivf256_pq48_rflat",
+      "index": "ivf256_pq192",
       "param": "nprobe",
-      "value": 64,
-      "k_factor": 4,
-      "recall@40": 0.9133,
-      "mean ms": 0.3754,
-      "reason": "the app's IVF+PQ option (exact re-scoring of 4\u00d7 the candidates): its highest recall, still well under exact search's time; plain PQ never gets close"
+      "value": 32,
+      "k_factor": null,
+      "recall@40": 0.9033,
+      "mean ms": 0.754,
+      "reason": "the most accurate code size: finds about 90% of exact search's results in half its time, at about a seventh of its size; nprobe 64 adds 3 points for almost twice the time, and smaller codes never get close"
     },
     "HNSW": {
       "index": "hnsw48",
@@ -29,7 +24,7 @@
       "value": 64,
       "k_factor": null,
       "recall@40": 0.9529,
-      "mean ms": 0.1444,
+      "mean ms": 0.1443,
       "reason": "finds nearly all of exact search's results in about a tenth of its time; efSearch 128 adds a few points of recall for almost twice the time"
     }
   },
@@ -40,11 +35,11 @@
     "value": 64,
     "k_factor": null,
     "recall@40": 0.9529,
-    "mean ms": 0.1444,
+    "mean ms": 0.1443,
     "reason": "the fastest of the three chosen settings, with nearly the recall of IVF-Flat"
   },
   "latency_machine": "Windows-AMD64",
-  "flat mean ms": 1.4769,
+  "flat mean ms": 1.5295,
   "n_questions": 60,
   "queries_sig": "f7751d8f449c0507"
 }

@@ -236,7 +236,7 @@ class Store:
 
     @staticmethod
     def index_spec(index):
-        """What an index file really is, written as in its settings file, e.g. "IVF256,PQ48"."""
+        """What an index file really is, written as in its settings file, e.g. "IVF256,PQ192"."""
         if isinstance(index, faiss.IndexHNSWFlat):
             return f"HNSW{index.hnsw.nb_neighbors(1)},Flat"
         if isinstance(index, faiss.IndexIVFPQ):
@@ -371,8 +371,8 @@ class Retriever:
         return np.vstack([flat.reconstruct(int(r)) for r in rows]) @ qvec
 
     def search_children(self, qvec, k, kind="flat", value=None, rows=None):
-        """The k best child rows. A filter always searches the exact Flat index. The results of an
-           approximate index are re-ordered by exact cosine; IVF+PQ first fetches 4 times more."""
+        """The k best child rows. A filter always searches the exact Flat index. An approximate index's
+           results are used in its own order, with no re-scoring (IVF+PQ ranks by its compressed codes)."""
         if sys.platform == "darwin":
             faiss.omp_set_num_threads(1)                         # counts per thread, so set it in the one that searches
         if rows is not None or kind == "flat":
@@ -381,11 +381,8 @@ class Retriever:
             return ids[0][ids[0] >= 0]                           # -1 is padding
         choice = self.store.index_choice[kind]
         params = self.store.search_params(choice.param, value or choice.default)
-        _, ids = self.store.indexes[kind].search(qvec[None, :], k * choice.k_factor, params=params)
-        ids = ids[0][ids[0] >= 0]
-        if len(ids):
-            ids = ids[np.argsort(-self.exact(ids, qvec), kind="stable")][:k]
-        return ids
+        _, ids = self.store.indexes[kind].search(qvec[None, :], k, params=params)
+        return ids[0][ids[0] >= 0]                               # the index's own order
 
     def dense_parents(self, qvec, kind="flat", value=None, rows=None, n_parents=cfg.N_CANDIDATES):
         """(ranked distinct parents, children fetched). Children are fetched 40, 80, 160, 200 at a time

@@ -4,7 +4,7 @@ import { LeftPanel, Pencil } from './Icons.jsx'
 const INDEX_HELP = {
   flat: 'Compares the question with every passage. Always exact.',
   ivf: 'Searches only the nearest groups of passages.',
-  ivfpq: 'Compressed passages. Finds 4 times more, then scores them exactly.',
+  ivfpq: 'Compressed passages: a much smaller index, ranked by the compressed codes.',
   hnsw: 'Walks a network of similar passages.',
 }
 const PARAM_NAMES = { nprobe: 'Groups searched (nprobe)', efSearch: 'Search width (efSearch)' }

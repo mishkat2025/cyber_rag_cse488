@@ -78,7 +78,7 @@ class OptionTests(unittest.TestCase):
         shared = [len(exact & set(self.r.search_children(self.qvec, 40, "hnsw", n))) for n in (1, 512)]
         self.assertLess(shared[0], shared[1])
 
-    def test_ivfpq_fetches_four_times_and_rescores(self):
+    def test_ivfpq_is_used_without_rescoring(self):
         asked = []
         index = self.store.indexes["ivfpq"]
 
@@ -91,8 +91,10 @@ class OptionTests(unittest.TestCase):
             ids = self.r.search_children(self.qvec, 40, "ivfpq")
         finally:
             self.store.indexes["ivfpq"] = index
-        self.assertEqual((asked, len(ids)), ([160], 40))
-        self.assertTrue(np.all(np.diff(self.r.exact(ids, self.qvec)) <= 0))
+        self.assertEqual((asked, len(ids)), ([40], 40))          # exactly k asked: no extra candidates
+        choice = self.store.index_choice["ivfpq"]
+        _, raw = index.search(self.qvec[None, :], 40, params=self.store.search_params(choice.param, choice.default))
+        self.assertEqual(ids.tolist(), raw[0][raw[0] >= 0].tolist())   # PQ's own order: nothing re-ordered
 
     def test_question_without_known_words(self):
         top, _ = self.r.retrieve("zzqqxx", self.r.embed("zzqqxx"))
@@ -213,7 +215,7 @@ class FileCheckTests(unittest.TestCase):
     def test_two_indexes_swapped(self):
         with tempfile.TemporaryDirectory() as tmp:
             final = self.copy_final(tmp)
-            shutil.copy(cfg.FAISS_DIR / "final" / "ivf256_pq48_bge_B.faiss", final / "ivf64_flat_bge_B.faiss")
+            shutil.copy(cfg.FAISS_DIR / "final" / "ivf256_pq192_bge_B.faiss", final / "ivf64_flat_bge_B.faiss")
             self.refuse("does not match its settings file", faiss_dir=Path(tmp))
 
     def test_right_size_but_wrong_vectors(self):

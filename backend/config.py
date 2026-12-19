@@ -41,14 +41,13 @@ class IndexChoice:
     name: str            # the file is <name>_<set>.faiss
     param: str           # the search setting: "nprobe" or "efSearch"
     default: int         # its value chosen in the index study
-    k_factor: int = 1    # fetch this many times more children, then re-score exactly
 
 
 # Only bge_B: setting A was dropped in step 1 (notebook 02, Cell 10). Names and values must match
 # outputs/faiss_choice.json and the E5 runs (eval/runs/e5_*_bge_B_*.json) after the index study on bge_B.
 INDEX_CHOICES = {
     "bge_B": {"ivf":   IndexChoice("final", "ivf64_flat", "nprobe", 16),
-              "ivfpq": IndexChoice("final", "ivf256_pq48", "nprobe", 64, k_factor=4),
+              "ivfpq": IndexChoice("final", "ivf256_pq192", "nprobe", 32),
               "hnsw":  IndexChoice("final", "hnsw48", "efSearch", 64)},
 }
 INDEX_TYPES = ("flat", "ivf", "ivfpq", "hnsw")
